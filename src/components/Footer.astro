@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
 import BrandBadge from './BrandBadge.astro';
-import NvdaBadge from './NvdaBadge.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -78,8 +77,9 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         <p class="footer-info-text">
           <strong>Software a medida:</strong> <a href="https://wa.me/526861239845" class="footer-link footer-link--inline" target="_blank" rel="noopener noreferrer">+52 686 123 9845</a>
         </p>
-
-        <NvdaBadge variant="footer" theme="dark" headingLevel="p" showPageLink={true} />
+        <p class="footer-info-text">
+          <strong>Certificación internacional:</strong> <a href={`${base}nvda-expert/`} class="footer-link footer-link--inline">NVDA Certified Expert 2025 (n.º 00917)</a>
+        </p>
       </div>
     </div>
 

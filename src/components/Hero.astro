@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
 import BrandBadge from './BrandBadge.astro';
-import NvdaBadge from './NvdaBadge.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -77,8 +76,20 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
         </li>
       </ul>
 
-      <div class="hero-nvda-wrapper">
-        <NvdaBadge variant="compact" theme="dark" headingLevel="p" showPageLink={true} />
+      <div class="hero-nvda-chip-wrap">
+        <a href="#certificaciones" class="hero-nvda-chip">
+          <img
+            src={`${base}imagenes/nvda-certified-expert-2025.png`}
+            alt=""
+            aria-hidden="true"
+            width="50"
+            height="30"
+            class="hero-nvda-mini-img"
+            loading="eager"
+            decoding="async"
+          />
+          <span><strong>NVDA Certified Expert 2025</strong> · Ver acreditación internacional de Gerardo Hiram Novoa Blanco</span>
+        </a>
       </div>
     </div>
 
@@ -238,6 +249,47 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
     margin: 0;
     border-top: 1px solid var(--color-dark-border);
     width: 100%;
+  }
+
+  .hero-nvda-chip-wrap {
+    margin-top: 1.35rem;
+    width: 100%;
+  }
+
+  .hero-nvda-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 1rem;
+    min-height: 48px;
+    border-radius: var(--radius-md);
+    background-color: rgba(17, 24, 39, 0.88);
+    border: 1px solid var(--color-dark-border);
+    color: var(--color-text-inverse-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .hero-nvda-chip:hover {
+    border-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .hero-nvda-chip strong {
+    color: #ffffff;
+  }
+
+  .hero-nvda-mini-img {
+    display: block;
+    width: 50px;
+    height: 30px;
+    object-fit: contain;
+    background-color: #ffffff;
+    border-radius: var(--radius-xs);
+    padding: 2px 4px;
+    flex-shrink: 0;
   }
 
   .guarantee-item {
