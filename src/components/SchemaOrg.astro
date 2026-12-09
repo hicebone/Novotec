@@ -1,193 +1,355 @@
 ---
 interface Props {
   siteUrl?: string;
+  pageType?: 'home' | 'nvda-expert' | 'not-found';
+  canonicalUrl?: string;
+  pageTitle?: string;
+  pageDescription?: string;
 }
 
-const { siteUrl = "https://novotec.mx" } = Astro.props;
+const {
+  siteUrl = "https://novotec.mx",
+  pageType = "home",
+  canonicalUrl = "https://novotec.mx/",
+  pageTitle = "Reparación de Computadoras en Hermosillo | Novotec",
+  pageDescription = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico."
+} = Astro.props;
 
-const schemaData = {
-  "@context": "https://schema.org",
-  "@graph": [
+const nvAccessDirectoryUrl = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
+const certificatePdfUrl = `${siteUrl}/certificados/certificado-nvda-expert-gerardo-hiram-novoa-blanco-00917.pdf`;
+const badgeImageUrl = `${siteUrl}/imagenes/nvda-certified-expert-2025.png`;
+
+const credentialNode = {
+  "@type": "EducationalOccupationalCredential",
+  "@id": `${siteUrl}/#nvda-expert-2025`,
+  "name": "NVDA Certified Expert 2025",
+  "description": "Certificación internacional NVDA Certified Expert 2025 otorgada por NV Access (Australia) a Gerardo Hiram Novoa Blanco.",
+  "credentialCategory": "certification",
+  "identifier": "00917",
+  "dateCreated": "2026-11-25",
+  "url": certificatePdfUrl,
+  "sameAs": nvAccessDirectoryUrl,
+  "recognizedBy": {
+    "@type": "Organization",
+    "name": "NV Access",
+    "url": "https://www.nvaccess.org/"
+  }
+};
+
+const personNode = {
+  "@type": "Person",
+  "@id": `${siteUrl}/#gerardo-novoa`,
+  "name": "Gerardo Hiram Novoa Blanco",
+  "jobTitle": "Fundador y Especialista en Soporte Técnico y NVDA Certified Expert 2025",
+  "description": "Especialista en soporte técnico de cómputo con más de 25 años de experiencia en Hermosillo, Sonora, y experto certificado NVDA Certified Expert 2025 por NV Access.",
+  "url": `${siteUrl}/nvda-expert/`,
+  "image": badgeImageUrl,
+  "worksFor": {
+    "@id": `${siteUrl}/#business`
+  },
+  "homeLocation": {
+    "@type": "Place",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Hermosillo",
+      "addressRegion": "Sonora",
+      "addressCountry": "MX"
+    }
+  },
+  "knowsAbout": [
+    "NVDA (NonVisual Desktop Access)",
+    "Tecnologías de asistencia",
+    "Accesibilidad digital",
+    "Soporte técnico en Windows",
+    "Reparación de computadoras y laptops",
+    "Capacitación en informática accesible"
+  ],
+  "sameAs": [
+    nvAccessDirectoryUrl
+  ],
+  "hasCredential": {
+    "@id": `${siteUrl}/#nvda-expert-2025`
+  }
+};
+
+const businessNode = {
+  "@type": ["LocalBusiness", "ElectronicsRepairShop"],
+  "@id": `${siteUrl}/#business`,
+  "name": "Novotec Hermosillo",
+  "alternateName": "Novotec Reparación de Computadoras",
+  "url": `${siteUrl}/`,
+  "logo": `${siteUrl}/imagenes/logo-optimized.png`,
+  "image": [
+    `${siteUrl}/imagenes/opt/reparacion-optimizada.webp`,
+    `${siteUrl}/imagenes/logo-optimized.png`
+  ],
+  "description": "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
+  "telephone": "+526625085372",
+  "priceRange": "$$",
+  "currenciesAccepted": "MXN",
+  "paymentAccepted": "Efectivo, Transferencia, Tarjeta",
+  "founder": {
+    "@id": `${siteUrl}/#gerardo-novoa`
+  },
+  "areaServed": [
     {
-      "@type": ["LocalBusiness", "ElectronicsRepairShop"],
-      "@id": `${siteUrl}/#business`,
-      "name": "Novotec Hermosillo",
-      "alternateName": "Novotec Reparación de Computadoras",
-      "url": `${siteUrl}/`,
-      "logo": `${siteUrl}/imagenes/logo-optimized.png`,
-      "image": [
-        `${siteUrl}/imagenes/opt/reparacion-optimizada.webp`,
-        `${siteUrl}/imagenes/logo-optimized.png`
-      ],
-      "description": "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
-      "telephone": "+526625085372",
-      "priceRange": "$$",
-      "currenciesAccepted": "MXN",
-      "paymentAccepted": "Efectivo, Transferencia, Tarjeta",
-      "areaServed": {
-        "@type": "City",
-        "name": "Hermosillo"
-      },
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Hermosillo",
-        "addressRegion": "Sonora",
-        "addressCountry": "MX"
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          "opens": "09:00",
-          "closes": "18:00"
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": "Saturday",
-          "opens": "09:00",
-          "closes": "14:00"
+      "@type": "City",
+      "name": "Hermosillo"
+    },
+    {
+      "@type": "State",
+      "name": "Sonora"
+    },
+    {
+      "@type": "Country",
+      "name": "México"
+    }
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Hermosillo",
+    "addressRegion": "Sonora",
+    "addressCountry": "MX"
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "09:00",
+      "closes": "14:00"
+    }
+  ],
+  "sameAs": [
+    "https://facebook.com/elnovotech",
+    "https://wa.me/526625085372"
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Servicios de Reparación, Soporte Técnico de Cómputo y Especialización en NVDA",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Reparación de laptops en Hermosillo"
         }
-      ],
-      "sameAs": [
-        "https://facebook.com/elnovotech",
-        "https://wa.me/526625085372"
-      ],
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Servicios de Reparación y Soporte Técnico de Cómputo",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Reparación de laptops en Hermosillo"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Reparación y mantenimiento de computadoras PC"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Solución a computadoras lentas y optimización"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Eliminación de virus y seguridad informática"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Instalación de Windows y software con respaldo"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Recuperación de archivos y datos"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Soporte técnico remoto"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Redes, WiFi y conectividad"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Software a tu medida"
-            }
-          }
-        ]
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Reparación y mantenimiento de computadoras PC"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Solución a computadoras lentas y optimización"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Eliminación de virus y seguridad informática"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Instalación de Windows y software con respaldo"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Recuperación de archivos y datos"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Soporte técnico remoto"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Redes, WiFi y conectividad"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Software a tu medida"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Soporte técnico y capacitación en lector de pantalla NVDA en español"
+        }
       }
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      "url": `${siteUrl}/`,
-      "name": "Novotec Hermosillo",
-      "description": "Reparación profesional de computadoras y laptops en Hermosillo, Sonora.",
-      "inLanguage": "es-MX",
-      "publisher": {
-        "@id": `${siteUrl}/#business`
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${siteUrl}/#faq`,
-      "mainEntity": [
+    ]
+  }
+};
+
+const websiteNode = {
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  "url": `${siteUrl}/`,
+  "name": "Novotec Hermosillo",
+  "description": "Reparación profesional de computadoras y laptops en Hermosillo, Sonora. Especialización y soporte certificado NVDA.",
+  "inLanguage": "es-MX",
+  "publisher": {
+    "@id": `${siteUrl}/#business`
+  }
+};
+
+const breadcrumbNode = pageType === "nvda-expert"
+  ? {
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      "itemListElement": [
         {
-          "@type": "Question",
-          "name": "¿Cuánto tiempo tarda la reparación de una computadora o laptop?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "El tiempo promedio de diagnóstico inicial es de 24 a 48 horas. Mantenimientos preventivos, limpiezas internas, formateos o cambio de disco duro a unidad de estado sólido (SSD) frecuentemente quedan listos en 24 a 48 horas una vez autorizado el presupuesto."
-          }
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": `${siteUrl}/`
         },
         {
-          "@type": "Question",
-          "name": "¿Se pierden mis archivos o fotos al reparar o formatear?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. En Novotec realizamos un respaldo preventivo estricto de tus documentos, fotos y datos personales antes de realizar cualquier intervención en el sistema operativo o almacenamiento. Cuidamos tu privacidad y la integridad de tu información."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué puedo hacer si mi computadora o laptop está muy lenta?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "En la gran mayoría de los casos no es necesario comprar un equipo nuevo: una actualización a disco de estado sólido (SSD) de alta velocidad, ampliación de memoria RAM y una limpieza profunda del inicio de Windows multiplican la rapidez de tu equipo con una inversión mucho menor."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué tipos y marcas de computadoras atienden en Hermosillo?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Atendemos laptops y computadoras de escritorio de todas las marcas del mercado: HP, Dell, Lenovo, ASUS, Acer, Apple Mac, así como computadoras armadas para oficina, diseño y computadoras gamer."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿En qué situaciones aplica el soporte técnico remoto?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "El soporte remoto es una excelente alternativa para solucionar problemas de software, eliminación de publicidad molesta, configuración de impresoras, errores de programas o asesoría rápida sin que tengas que trasladar físicamente tu equipo."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Ofrecen garantía en las reparaciones?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Sí. Todos los trabajos efectuados y las refacciones instaladas cuentan con garantía por escrito en taller para tu entera tranquilidad y respaldo."
-          }
+          "@type": "ListItem",
+          "position": 2,
+          "name": "NVDA Expert",
+          "item": `${siteUrl}/nvda-expert/`
         }
       ]
     }
+  : {
+      "@type": "BreadcrumbList",
+      "@id": `${siteUrl}/#breadcrumb`,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": `${siteUrl}/`
+        }
+      ]
+    };
+
+const webPageNode: Record<string, unknown> = {
+  "@type": "WebPage",
+  "@id": `${canonicalUrl}#webpage`,
+  "url": canonicalUrl,
+  "name": pageTitle,
+  "description": pageDescription,
+  "inLanguage": "es-MX",
+  "isPartOf": {
+    "@id": `${siteUrl}/#website`
+  },
+  "about": pageType === "nvda-expert"
+    ? { "@id": `${siteUrl}/#gerardo-novoa` }
+    : { "@id": `${siteUrl}/#business` },
+  "breadcrumb": {
+    "@id": breadcrumbNode["@id"]
+  }
+};
+
+if (pageType === "nvda-expert") {
+  webPageNode.mainEntity = {
+    "@id": `${siteUrl}/#gerardo-novoa`
+  };
+  webPageNode.primaryImageOfPage = {
+    "@type": "ImageObject",
+    "url": badgeImageUrl
+  };
+}
+
+const faqNode = {
+  "@type": "FAQPage",
+  "@id": `${siteUrl}/#faq`,
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Cuánto tiempo tarda la reparación de una computadora o laptop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "El tiempo promedio de diagnóstico inicial es de 24 a 48 horas. Mantenimientos preventivos, limpiezas internas, formateos o cambio de disco duro a unidad de estado sólido (SSD) frecuentemente quedan listos en 24 a 48 horas una vez autorizado el presupuesto."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Se pierden mis archivos o fotos al reparar o formatear?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. En Novotec realizamos un respaldo preventivo estricto de tus documentos, fotos y datos personales antes de realizar cualquier intervención en el sistema operativo o almacenamiento. Cuidamos tu privacidad y la integridad de tu información."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué puedo hacer si mi computadora o laptop está muy lenta?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "En la gran mayoría de los casos no es necesario comprar un equipo nuevo: una actualización a disco de estado sólido (SSD) de alta velocidad, ampliación de memoria RAM y una limpieza profunda del inicio de Windows multiplican la rapidez de tu equipo con una inversión mucho menor."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué tipos y marcas de computadoras atienden en Hermosillo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Atendemos laptops y computadoras de escritorio de todas las marcas del mercado: HP, Dell, Lenovo, ASUS, Acer, Apple Mac, así como computadoras armadas para oficina, diseño y computadoras gamer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿En qué situaciones aplica el soporte técnico remoto?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "El soporte remoto es una excelente alternativa para solucionar problemas de software, eliminación de publicidad molesta, configuración de impresoras, errores de programas o asesoría rápida sin que tengas que trasladar físicamente tu equipo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Ofrecen garantía en las reparaciones?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sí. Todos los trabajos efectuados y las refacciones instaladas cuentan con garantía por escrito en taller para tu entera tranquilidad y respaldo."
+      }
+    }
   ]
+};
+
+const graph: Record<string, unknown>[] = [
+  businessNode,
+  personNode,
+  credentialNode,
+  websiteNode,
+  webPageNode,
+  breadcrumbNode
+];
+
+if (pageType === "home") {
+  graph.push(faqNode);
+}
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@graph": graph
 };
 ---
 

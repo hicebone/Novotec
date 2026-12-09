@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import NvdaBadge from './NvdaBadge.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -53,6 +54,10 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
           <span><strong>Respaldo preventivo</strong> para proteger tus fotos y archivos</span>
         </li>
       </ul>
+
+      <div class="hero-nvda-wrapper">
+        <NvdaBadge variant="compact" theme="dark" headingLevel="p" showPageLink={true} />
+      </div>
     </header>
 
     <div class="hero-visual">
@@ -164,6 +169,11 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
     padding-top: 1.5rem;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     width: 100%;
+  }
+
+  .hero-nvda-wrapper {
+    width: 100%;
+    margin-top: 2rem;
   }
 
   .feature-item {

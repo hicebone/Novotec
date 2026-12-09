@@ -1,0 +1,122 @@
+---
+import NvdaBadge from './NvdaBadge.astro';
+import Icon from './Icon.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<section id="certificaciones" class="section section--alt" aria-labelledby="certificaciones-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Acreditación Internacional Verificable</span>
+      <h2 id="certificaciones-title" class="section-title">
+        Certificación NVDA Certified Expert 2025
+      </h2>
+      <p class="section-description">
+        Además de nuestro taller de reparación de computadoras y laptops en Hermosillo, Gerardo Hiram Novoa Blanco cuenta con la certificación profesional internacional <strong>NVDA Certified Expert 2025</strong> otorgada por <strong>NV Access</strong> (Australia).
+      </p>
+    </div>
+
+    <div class="cert-showcase">
+      <NvdaBadge variant="full" theme="light" headingLevel="h3" showPageLink={true} />
+    </div>
+
+    <div class="cert-grid">
+      <article class="card cert-card">
+        <div class="cert-card-icon" aria-hidden="true">
+          <Icon name="award" size={24} />
+        </div>
+        <h3 class="cert-card-title">Soporte técnico en NVDA</h3>
+        <p class="cert-card-desc">
+          Configuración, optimización, diagnóstico de conflictos con Windows, voces SAPI, complementos y asesoría remota o presencial desde Hermosillo, Sonora.
+        </p>
+      </article>
+
+      <article class="card cert-card">
+        <div class="cert-card-icon" aria-hidden="true">
+          <Icon name="laptop" size={24} />
+        </div>
+        <h3 class="cert-card-title">Capacitación NVDA en español</h3>
+        <p class="cert-card-desc">
+          Enseñanza práctica de informática accesible y uso del lector de pantalla NVDA para personas ciegas y con baja visión en México y Latinoamérica.
+        </p>
+      </article>
+
+      <article class="card cert-card">
+        <div class="cert-card-icon" aria-hidden="true">
+          <Icon name="shield" size={24} />
+        </div>
+        <h3 class="cert-card-title">Pruebas con lector de pantalla</h3>
+        <p class="cert-card-desc">
+          Validación funcional de navegación por teclado y lectura con NVDA real, respaldada por experiencia cotidiana como usuario ciego y especialista técnico.
+        </p>
+      </article>
+    </div>
+
+    <div class="cert-cta-row">
+      <a href={`${base}nvda-expert/`} class="btn btn-primary">
+        <span>Conocer página especializada NVDA Expert</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cert-showcase {
+    max-width: 860px;
+    margin: 0 auto 3rem auto;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .cert-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cert-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-accent-light);
+    color: var(--color-primary);
+    margin-bottom: 1.15rem;
+  }
+
+  .cert-card-title {
+    font-size: 1.2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-main);
+    margin-bottom: 0.65rem;
+    text-align: left !important;
+  }
+
+  .cert-card-desc {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .cert-cta-row {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 991px) {
+    .cert-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

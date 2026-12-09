@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import NvdaBadge from './NvdaBadge.astro';
 
 const trustItems = [
   "Más de 25 años atendiendo problemas informáticos en Hermosillo.",
@@ -21,6 +22,13 @@ const trustItems = [
       <p class="section-description">
         Iniciamos como un taller de cómputo en Hermosillo y nos mantenemos firmes con un principio elemental: soporte técnico formal, explicaciones transparentes y reparaciones bien hechas desde la primera vez.
       </p>
+      <p class="section-description experience-specialist">
+        Al frente del área técnica está <strong>Gerardo Hiram Novoa Blanco</strong>, especialista con más de 25 años de experiencia en soporte e informática y acreditado internacionalmente como <strong>NVDA Certified Expert 2025</strong> por NV Access.
+      </p>
+
+      <div class="experience-badge-box">
+        <NvdaBadge variant="compact" theme="dark" headingLevel="h3" showPageLink={true} />
+      </div>
 
       <div class="stats-grid" aria-label="Cifras de experiencia">
         <div class="stat-card">
@@ -60,6 +68,14 @@ const trustItems = [
     grid-template-columns: 1.1fr 0.9fr;
     gap: 3.5rem;
     align-items: center;
+  }
+
+  .experience-specialist {
+    margin-top: 1rem;
+  }
+
+  .experience-badge-box {
+    margin-top: 1.75rem;
   }
 
   .stats-grid {

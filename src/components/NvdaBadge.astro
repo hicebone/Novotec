@@ -1,0 +1,265 @@
+---
+interface Props {
+  variant?: 'compact' | 'full' | 'footer';
+  theme?: 'light' | 'dark';
+  showPageLink?: boolean;
+  headingLevel?: 'h2' | 'h3' | 'p';
+}
+
+const {
+  variant = 'full',
+  theme = 'dark',
+  showPageLink = true,
+  headingLevel = 'h3'
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const badgeSrc = `${base}imagenes/nvda-certified-expert-2025.png`;
+const pdfHref = `${base}certificados/certificado-nvda-expert-gerardo-hiram-novoa-blanco-00917.pdf`;
+const nvdaPageHref = `${base}nvda-expert/`;
+const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
+---
+
+<div
+  class={`nvda-badge-card nvda-badge-card--${variant} nvda-badge-card--${theme}`}
+  role={variant === 'full' ? 'region' : undefined}
+  aria-label={variant === 'full' ? 'Certificación profesional NVDA Certified Expert 2025 de Gerardo Hiram Novoa Blanco' : undefined}
+>
+  <div class="nvda-badge-media">
+    <img
+      src={badgeSrc}
+      alt="Insignia oficial NVDA Certified Expert 2025 otorgada por NV Access a Gerardo Hiram Novoa Blanco"
+      class="nvda-badge-img"
+      width="175"
+      height="105"
+      loading={variant === 'compact' ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  </div>
+
+  <div class="nvda-badge-body">
+    {headingLevel === 'h2' && (
+      <h2 class="nvda-badge-title">
+        NVDA Certified Expert 2025 — Certificación internacional otorgada por NV Access
+      </h2>
+    )}
+    {headingLevel === 'h3' && (
+      <h3 class="nvda-badge-title">
+        NVDA Certified Expert 2025 — Certificación internacional otorgada por NV Access
+      </h3>
+    )}
+    {headingLevel === 'p' && (
+      <p class="nvda-badge-title">
+        NVDA Certified Expert 2025 — Certificación internacional otorgada por NV Access
+      </p>
+    )}
+
+    <p class="nvda-badge-meta">
+      Acreditación profesional individual de <strong>Gerardo Hiram Novoa Blanco</strong> · Certificado n.º <strong>00917</strong> · Hermosillo, Sonora, México.
+    </p>
+
+    <div class="nvda-badge-links">
+      {showPageLink && (
+        <a href={nvdaPageHref} class="nvda-link nvda-link--primary">
+          <span>Especialidad NVDA Expert</span>
+        </a>
+      )}
+      <a
+        href={pdfHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nvda-link"
+        aria-label="Consultar certificado oficial NVDA Certified Expert 2025 número 00917 en PDF (abre en nueva pestaña)"
+      >
+        <span>Consultar certificado (PDF)</span>
+      </a>
+      <a
+        href={directoryHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nvda-link"
+        aria-label="Verificar acreditación de Gerardo Hiram Novoa Blanco en el directorio oficial de NV Access (abre en nueva pestaña)"
+      >
+        <span>Verificar en NV Access</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nvda-badge-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.5rem;
+    text-align: left;
+  }
+
+  .nvda-badge-card--dark {
+    background-color: rgba(14, 27, 45, 0.92);
+    border: 1px solid rgba(57, 160, 255, 0.35);
+    color: #ffffff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .nvda-badge-card--light {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-main);
+    box-shadow: var(--shadow-md);
+  }
+
+  .nvda-badge-card--compact {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 1rem 1.35rem;
+  }
+
+  .nvda-badge-card--footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.1rem;
+    margin-top: 1.25rem;
+  }
+
+  .nvda-badge-media {
+    flex-shrink: 0;
+    background-color: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 0.45rem 0.65rem;
+    border: 1px solid rgba(7, 17, 31, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nvda-badge-img {
+    display: block;
+    width: 148px;
+    height: auto;
+    aspect-ratio: 175 / 105;
+    object-fit: contain;
+  }
+
+  .nvda-badge-card--footer .nvda-badge-img {
+    width: 128px;
+  }
+
+  .nvda-badge-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nvda-badge-title {
+    font-size: 1.05rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    margin: 0 0 0.4rem 0;
+    text-align: left !important;
+  }
+
+  .nvda-badge-card--dark .nvda-badge-title {
+    color: #ffffff;
+  }
+
+  .nvda-badge-card--light .nvda-badge-title {
+    color: var(--color-text-main);
+  }
+
+  .nvda-badge-meta {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 0 0 0.85rem 0;
+    text-align: left;
+  }
+
+  .nvda-badge-card--dark .nvda-badge-meta {
+    color: var(--color-text-inverse-muted);
+  }
+
+  .nvda-badge-card--light .nvda-badge-meta {
+    color: var(--color-text-muted);
+  }
+
+  .nvda-badge-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    align-items: center;
+  }
+
+  .nvda-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-full);
+    font-size: 0.88rem;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .nvda-badge-card--dark .nvda-link {
+    color: #9bc8ff;
+    background-color: rgba(57, 160, 255, 0.1);
+    border: 1px solid rgba(57, 160, 255, 0.3);
+  }
+
+  .nvda-badge-card--dark .nvda-link:hover {
+    color: #ffffff;
+    background-color: rgba(57, 160, 255, 0.25);
+  }
+
+  .nvda-badge-card--light .nvda-link {
+    color: var(--color-primary-dark);
+    background-color: var(--color-accent-light);
+    border: 1px solid var(--color-border);
+  }
+
+  .nvda-badge-card--light .nvda-link:hover {
+    color: #ffffff;
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .nvda-badge-card--dark .nvda-link--primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .nvda-badge-card--dark .nvda-link--primary:hover {
+    background-color: var(--color-primary-hover);
+  }
+
+  .nvda-badge-card--light .nvda-link--primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    border-color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .nvda-badge-card--light .nvda-link--primary:hover {
+    background-color: var(--color-primary-hover);
+  }
+
+  @media (max-width: 680px) {
+    .nvda-badge-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .nvda-badge-links {
+      width: 100%;
+    }
+  }
+</style>

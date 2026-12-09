@@ -1,5 +1,10 @@
 ---
 import Icon from './Icon.astro';
+import NvdaBadge from './NvdaBadge.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 ---
 
 <footer class="site-footer" aria-label="Pie de página">
@@ -42,12 +47,14 @@ import Icon from './Icon.astro';
       <nav class="footer-links-col" aria-label="Enlaces rápidos del sitio">
         <h3 class="footer-heading">Navegación</h3>
         <ul class="footer-nav-list">
-          <li><a href="#inicio" class="footer-link">Inicio</a></li>
-          <li><a href="#servicios" class="footer-link">Servicios de Soporte</a></li>
-          <li><a href="#proceso" class="footer-link">Cómo Trabajamos</a></li>
-          <li><a href="#experiencia" class="footer-link">Trayectoria y Garantía</a></li>
-          <li><a href="#faq" class="footer-link">Preguntas Frecuentes</a></li>
-          <li><a href="#contacto" class="footer-link">Contacto y Cotización</a></li>
+          <li><a href={`${base}#inicio`} class="footer-link">Inicio</a></li>
+          <li><a href={`${base}#servicios`} class="footer-link">Servicios de Soporte</a></li>
+          <li><a href={`${base}#proceso`} class="footer-link">Cómo Trabajamos</a></li>
+          <li><a href={`${base}#experiencia`} class="footer-link">Trayectoria y Garantía</a></li>
+          <li><a href={`${base}#certificaciones`} class="footer-link">Certificaciones</a></li>
+          <li><a href={`${base}nvda-expert/`} class="footer-link">NVDA Expert México</a></li>
+          <li><a href={`${base}#faq`} class="footer-link">Preguntas Frecuentes</a></li>
+          <li><a href={`${base}#contacto`} class="footer-link">Contacto y Cotización</a></li>
         </ul>
       </nav>
 
@@ -63,6 +70,8 @@ import Icon from './Icon.astro';
         <p class="footer-info-text">
           <strong>Teléfono:</strong> <a href="tel:+526625085372" class="footer-link footer-link--inline">+52 662 508 5372</a>
         </p>
+
+        <NvdaBadge variant="footer" theme="dark" headingLevel="p" showPageLink={true} />
       </div>
     </div>
 

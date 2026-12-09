@@ -5,11 +5,13 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const logoSrc = `${base}imagenes/logo-optimized.png`;
+const pathname = Astro.url.pathname;
+const isNvdaPage = pathname.includes('nvda-expert');
 ---
 
 <header class="site-header" id="cabecera">
   <div class="container header-container">
-    <a href="#inicio" class="brand-link" aria-label="Novotec Hermosillo - Ir a inicio">
+    <a href={base} class="brand-link" aria-label="Novotec Hermosillo - Ir a inicio">
       <img
         src={logoSrc}
         alt="Novotec Hermosillo"
@@ -35,12 +37,13 @@ const logoSrc = `${base}imagenes/logo-optimized.png`;
 
     <nav class="nav-shell" id="navShell" aria-label="Navegación principal">
       <ul class="nav-list" id="navMenu">
-        <li><a class="nav-link" href="#inicio">Inicio</a></li>
-        <li><a class="nav-link" href="#servicios">Servicios</a></li>
-        <li><a class="nav-link" href="#proceso">Cómo Trabajamos</a></li>
-        <li><a class="nav-link" href="#experiencia">Experiencia</a></li>
-        <li><a class="nav-link" href="#faq">Preguntas</a></li>
-        <li><a class="nav-link nav-link--contact" href="#contacto">Contacto</a></li>
+        <li><a class="nav-link" href={`${base}#inicio`} aria-current={!isNvdaPage ? 'page' : undefined}>Inicio</a></li>
+        <li><a class="nav-link" href={`${base}#servicios`}>Servicios</a></li>
+        <li><a class="nav-link" href={`${base}#experiencia`}>Experiencia</a></li>
+        <li><a class="nav-link" href={`${base}#certificaciones`}>Certificaciones</a></li>
+        <li><a class={`nav-link${isNvdaPage ? ' nav-link--active' : ''}`} href={`${base}nvda-expert/`} aria-current={isNvdaPage ? 'page' : undefined}>NVDA Expert</a></li>
+        <li><a class="nav-link" href={`${base}#faq`}>Preguntas</a></li>
+        <li><a class="nav-link nav-link--contact" href={`${base}#contacto`}>Contacto</a></li>
         <li class="nav-item-cta">
           <a
             class="btn btn-whatsapp header-cta"
@@ -123,6 +126,11 @@ const logoSrc = `${base}imagenes/logo-optimized.png`;
   .nav-link--contact {
     color: var(--color-accent);
     font-weight: var(--font-weight-bold);
+  }
+
+  .nav-link--active {
+    color: var(--color-accent);
+    background-color: rgba(57, 160, 255, 0.16);
   }
 
   .header-cta {

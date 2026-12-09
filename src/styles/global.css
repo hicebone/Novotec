@@ -157,14 +157,14 @@
 }
 
 .btn-whatsapp {
-  background-color: #128c7e;
+  background-color: #0b6e63;
   color: #ffffff;
-  box-shadow: 0 10px 24px rgba(18, 140, 126, 0.3);
+  box-shadow: 0 10px 24px rgba(11, 110, 99, 0.3);
 }
 
 .btn-whatsapp:hover {
-  background-color: #075e54;
-  box-shadow: 0 14px 28px rgba(18, 140, 126, 0.4);
+  background-color: #07544b;
+  box-shadow: 0 14px 28px rgba(11, 110, 99, 0.4);
 }
 
 .btn-secondary {

@@ -1,0 +1,525 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import NvdaBadge from '../components/NvdaBadge.astro';
+import Icon from '../components/Icon.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const pdfHref = `${base}certificados/certificado-nvda-expert-gerardo-hiram-novoa-blanco-00917.pdf`;
+const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
+---
+
+<Layout
+  title="NVDA Expert México | Experto Certificado en NVDA | Novotec"
+  description="Experto certificado NVDA 2025 por NV Access. Capacitación, soporte técnico y accesibilidad digital desde Hermosillo, Sonora, México."
+  canonicalUrl="https://novotec.mx/nvda-expert/"
+  ogImage="/imagenes/nvda-certified-expert-2025.png"
+  ogImageAlt="Insignia oficial NVDA Certified Expert 2025 otorgada por NV Access a Gerardo Hiram Novoa Blanco"
+  ogImageWidth="175"
+  ogImageHeight="105"
+  pageType="nvda-expert"
+>
+  <Header />
+
+  <main id="contenido-principal" tabindex="-1">
+    <section class="nvda-hero" aria-labelledby="nvda-hero-title">
+      <div class="container nvda-hero-container">
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+          <ol class="breadcrumb-list">
+            <li><a href={base} class="breadcrumb-link">Inicio</a></li>
+            <li aria-hidden="true" class="breadcrumb-sep">/</li>
+            <li aria-current="page" class="breadcrumb-current">NVDA Expert México</li>
+          </ol>
+        </nav>
+
+        <div class="nvda-hero-header">
+          <span class="hero-kicker">Acreditación Internacional · Certificado n.º 00917</span>
+          <h1 id="nvda-hero-title" class="nvda-hero-title">
+            Experto certificado NVDA en México
+          </h1>
+          <p class="nvda-hero-lead">
+            <strong>Gerardo Hiram Novoa Blanco</strong>, especialista técnico de <strong>Novotec</strong> en Hermosillo, Sonora, cuenta con la certificación internacional <strong>NVDA Certified Expert 2025</strong> otorgada por <strong>NV Access</strong> (Australia), respaldada por más de 25 años de trayectoria profesional en informática y experiencia real cotidiana como persona ciega usuaria de lectores de pantalla.
+          </p>
+        </div>
+
+        <div class="nvda-hero-badge">
+          <NvdaBadge variant="full" theme="dark" headingLevel="h2" showPageLink={false} />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="que-es-nvda-title">
+      <div class="container nvda-two-col">
+        <article class="nvda-article">
+          <span class="section-kicker">Tecnologías de Asistencia</span>
+          <h2 id="que-es-nvda-title" class="section-title nvda-left-title">
+            ¿Qué es NVDA y qué significa ser NVDA Certified Expert?
+          </h2>
+          <p>
+            <strong>NVDA</strong> (<em>NonVisual Desktop Access</em>) es uno de los lectores de pantalla más importantes del mundo para sistemas operativos Windows. Desarrollado por la organización sin fines de lucro <strong>NV Access</strong> en Australia, permite que personas ciegas y con baja visión utilicen computadoras de forma autónoma mediante síntesis de voz y líneas braille.
+          </p>
+          <p>
+            La acreditación <strong>NVDA Certified Expert 2025</strong> valida el dominio técnico integral del lector de pantalla: navegación avanzada en web y aplicaciones de escritorio, configuración de perfiles y complementos, interacción con suites ofimáticas, atajos de teclado y resolución de problemas reales de uso.
+          </p>
+          <p>
+            Esta certificación es una <strong>acreditación profesional individual otorgada a Gerardo Hiram Novoa Blanco</strong> (certificado número <strong>00917</strong>), no una certificación corporativa genérica ni una acreditación externa de organismos como IAAP o W3C.
+          </p>
+        </article>
+
+        <aside class="card nvda-facts-card" aria-labelledby="datos-cert-title">
+          <h3 id="datos-cert-title" class="facts-title">Datos oficiales de la certificación</h3>
+          <dl class="facts-list">
+            <div class="fact-row">
+              <dt>Titular certificado</dt>
+              <dd>Gerardo Hiram Novoa Blanco</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Certificación</dt>
+              <dd>NVDA Certified Expert 2025</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Organismo certificador</dt>
+              <dd>NV Access, Australia</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Número de certificado</dt>
+              <dd>00917</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Fecha oficial de registro</dt>
+              <dd>25 de noviembre de 2026</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Ubicación base</dt>
+              <dd>Hermosillo, Sonora, México</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="experiencia-real-title">
+      <div class="container nvda-two-col">
+        <article class="nvda-article">
+          <span class="section-kicker">Autoridad Técnica y Vivencial</span>
+          <h2 id="experiencia-real-title" class="section-title nvda-left-title">
+            Más de 25 años de experiencia técnica y uso real como persona ciega
+          </h2>
+          <p>
+            En <strong>Novotec Hermosillo</strong> combinamos más de 25 años de trabajo práctico en reparación de computadoras, soporte técnico, sistemas Windows y redes con una perspectiva única en México y Latinoamérica: la experiencia cotidiana de una persona ciega que trabaja, programa, configura equipos y utiliza lectores de pantalla todos los días.
+          </p>
+          <p>
+            Comprender la informática para personas ciegas desde la práctica real evita soluciones superficiales. Permite diagnosticar con precisión por qué una aplicación no responde al teclado, cómo optimizar el rendimiento de Windows para que NVDA hable sin retrasos y qué ajustes hacen más fluida la productividad diaria.
+          </p>
+        </article>
+
+        <article class="nvda-article">
+          <span class="section-kicker">Accesibilidad Digital</span>
+          <h2 class="section-title nvda-left-title">
+            Importancia de la accesibilidad digital y tecnologías de asistencia
+          </h2>
+          <p>
+            La accesibilidad digital garantiza que sitios web, plataformas educativas, trámites y herramientas de oficina puedan usarse con teclado y lector de pantalla sin barreras. En Hermosillo, Sonora y todo México, cada vez más personas, escuelas y empresas necesitan entornos digitales compatibles con tecnologías de asistencia.
+          </p>
+          <p>
+            Contar con un <strong>especialista en NVDA en México</strong> facilita la adopción de buenas prácticas de navegación por teclado, estructura semántica, etiquetado correcto y pruebas reales con lector de pantalla.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="servicios-nvda-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Alcance Claro y Transparente</span>
+          <h2 id="servicios-nvda-title" class="section-title">
+            Servicios especializados en NVDA e iniciativas en desarrollo
+          </h2>
+          <p class="section-description">
+            Atención presencial en Hermosillo y Sonora, y atención remota en español para México, Latinoamérica y usuarios internacionales. Distinguimos claramente los servicios disponibles hoy de los proyectos que continúan en desarrollo.
+          </p>
+        </div>
+
+        <div class="services-split">
+          <div class="card service-status-card service-status-card--available">
+            <span class="status-pill status-pill--available">Disponible actualmente</span>
+            <h3 class="status-heading">Servicios activos en NVDA</h3>
+            <ul class="status-list">
+              <li>
+                <strong>Soporte técnico especializado en NVDA:</strong> instalación, configuración inicial, voces SAPI, complementos, solución de bloqueos, lentitud y optimización de Windows para lectores de pantalla.
+              </li>
+              <li>
+                <strong>Capacitación NVDA en español y cursos personalizados:</strong> entrenamiento práctico desde nivel básico hasta productividad avanzada en informática para personas ciegas y con baja visión.
+              </li>
+              <li>
+                <strong>Pruebas de accesibilidad con NVDA real:</strong> verificación funcional de flujos web y de escritorio con teclado y lector de pantalla, detectando obstáculos reales de navegación y lectura.
+              </li>
+              <li>
+                <strong>Soporte de cómputo tradicional Novotec:</strong> reparación de computadoras y laptops en Hermosillo, mantenimiento, instalación de Windows, SSD, respaldo y recuperación de datos.
+              </li>
+            </ul>
+          </div>
+
+          <div class="card service-status-card service-status-card--dev">
+            <span class="status-pill status-pill--dev">En desarrollo</span>
+            <h3 class="status-heading">Iniciativas y servicios en evolución</h3>
+            <ul class="status-list">
+              <li>
+                <strong>Evaluaciones ampliadas de accesibilidad digital:</strong> línea de servicio en estructuración para acompañar a organizaciones y desarrolladores en revisiones técnicas con lector de pantalla.
+              </li>
+              <li>
+                <strong>Proyectos educativos Mi Independencia:</strong> iniciativa formativa orientada a fortalecer la autonomía digital de personas ciegas mediante enseñanza estructurada y herramientas accesibles.
+              </li>
+            </ul>
+            <p class="status-note">
+              Nota de transparencia: Novotec y Gerardo Hiram Novoa Blanco no declaran certificaciones WCAG, IAAP ni acreditaciones externas distintas a <strong>NVDA Certified Expert 2025</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="verificacion-title">
+      <div class="container verification-box">
+        <span class="section-kicker">Verificación Oficial</span>
+        <h2 id="verificacion-title" class="section-title">
+          Comprueba la acreditación oficial en NV Access
+        </h2>
+        <p class="section-description verification-desc">
+          La autenticidad del certificado n.º <strong>00917</strong> puede comprobarse descargando el documento oficial emitido por NV Access o consultando directamente el registro público de expertos certificados.
+        </p>
+
+        <div class="verification-actions">
+          <a
+            href={pdfHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            aria-label="Descargar o consultar certificado oficial NVDA Certified Expert 2025 número 00917 en formato PDF (abre en nueva pestaña)"
+          >
+            <Icon name="award" size={20} />
+            <span>Ver certificado oficial (PDF)</span>
+          </a>
+          <a
+            href={directoryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-light"
+            aria-label="Abrir directorio oficial de expertos certificados de NV Access buscando a Gerardo Hiram Novoa Blanco (abre en nueva pestaña)"
+          >
+            <span>Verificar en directorio de NV Access</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="contacto-nvda-title">
+      <div class="container nvda-contact-box">
+        <div class="nvda-contact-content">
+          <span class="section-kicker">Atención Directa</span>
+          <h2 id="contacto-nvda-title" class="section-title nvda-left-title">
+            Contacto en Hermosillo, Sonora y soporte remoto en español
+          </h2>
+          <p class="nvda-contact-text">
+            ¿Necesitas soporte técnico en NVDA, capacitación en informática accesible o reparación y optimización para tu computadora o laptop? Escríbenos o llámanos directamente.
+          </p>
+          <ul class="nvda-contact-list">
+            <li><strong>Teléfono:</strong> <a href="tel:+526625085372" class="inline-link">+52 662 508 5372</a></li>
+            <li><strong>Ubicación:</strong> Hermosillo, Sonora, México (atención local y soporte remoto internacional en español)</li>
+            <li><strong>Horario:</strong> Lunes a Viernes de 9:00 a 18:00 h · Sábados de 9:00 a 14:00 h</li>
+          </ul>
+          <div class="nvda-contact-actions">
+            <a
+              href="https://wa.me/526625085372"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+              aria-label="Contactar por WhatsApp a Novotec y Gerardo Hiram Novoa Blanco (abre en nueva pestaña)"
+            >
+              <Icon name="whatsapp" size={20} />
+              <span>Escribir por WhatsApp</span>
+            </a>
+            <a href={`${base}#contacto`} class="btn btn-secondary">
+              <span>Ir al formulario de contacto</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  #contenido-principal:focus {
+    outline: none !important;
+  }
+
+  .nvda-hero {
+    padding: 3.5rem 0 4.5rem 0;
+    background: linear-gradient(135deg, #07111f 0%, #0d223f 55%, #0b5fff 125%);
+    color: #ffffff;
+  }
+
+  .nvda-hero-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: #d0ddec;
+  }
+
+  .breadcrumb-link {
+    color: #9bc8ff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .breadcrumb-link:hover {
+    color: #ffffff;
+  }
+
+  .breadcrumb-current {
+    color: #ffffff;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .nvda-hero-header {
+    max-width: 54rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-kicker {
+    display: inline-block;
+    padding: 0.38rem 1rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(57, 160, 255, 0.16);
+    border: 1px solid rgba(57, 160, 255, 0.38);
+    color: #9bc8ff;
+    font-size: 0.88rem;
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 1.25rem;
+  }
+
+  .nvda-hero-title {
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1.15;
+    color: #ffffff;
+    margin-bottom: 1.25rem;
+  }
+
+  .nvda-hero-lead {
+    font-size: 1.12rem;
+    line-height: 1.7;
+    color: #e5effa;
+    text-align: center !important;
+    margin: 0 auto;
+  }
+
+  .nvda-hero-badge {
+    max-width: 860px;
+    width: 100%;
+    margin: 0.5rem auto 0 auto;
+  }
+
+  .nvda-two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2.75rem;
+    align-items: start;
+  }
+
+  .nvda-left-title {
+    text-align: left !important;
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+  }
+
+  .nvda-article p {
+    font-size: 1.03rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    margin-bottom: 1.15rem;
+  }
+
+  .nvda-facts-card {
+    border: 1px solid var(--color-border);
+  }
+
+  .facts-title {
+    font-size: 1.2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-main);
+    margin-bottom: 1.25rem;
+    text-align: left !important;
+  }
+
+  .facts-list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+  }
+
+  .fact-row {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-bottom: 0.7rem;
+  }
+
+  .fact-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .fact-row dt {
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary-dark);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: 0.2rem;
+  }
+
+  .fact-row dd {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text-main);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .services-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .service-status-card {
+    border: 1px solid var(--color-border);
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--radius-full);
+    font-size: 0.82rem;
+    font-weight: var(--font-weight-bold);
+    margin-bottom: 1rem;
+  }
+
+  .status-pill--available {
+    background-color: var(--color-success-bg);
+    color: #096832;
+  }
+
+  .status-pill--dev {
+    background-color: var(--color-accent-light);
+    color: var(--color-primary-dark);
+  }
+
+  .status-heading {
+    font-size: 1.3rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-main);
+    margin-bottom: 1rem;
+    text-align: left !important;
+  }
+
+  .status-list {
+    display: grid;
+    gap: 0.9rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+
+  .status-list li {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .status-note {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-alt);
+    border-left: 4px solid var(--color-primary);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-text-main);
+  }
+
+  .verification-box {
+    text-align: center;
+    max-width: 48rem;
+  }
+
+  .verification-desc {
+    text-align: center !important;
+    margin-bottom: 2rem;
+  }
+
+  .verification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .nvda-contact-box {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .nvda-contact-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .nvda-contact-list {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.75rem;
+    font-size: 1rem;
+    color: var(--color-text-main);
+  }
+
+  .inline-link {
+    color: var(--color-primary-dark);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+  }
+
+  .nvda-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  @media (max-width: 991px) {
+    .nvda-two-col,
+    .services-split {
+      grid-template-columns: 1fr;
+    }
+
+    .nvda-contact-box {
+      padding: 1.75rem 1.25rem;
+    }
+  }
+</style>
