@@ -71,6 +71,35 @@ try {
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'contenido-principal','Salto al contenido');
       const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
       if(axe.violations.length) errors.push(route+' axe: '+JSON.stringify(axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))));
+      if (route === '/') {
+        const tabs = page.locator('.symptom-card[role="tab"]');
+        const total = await tabs.count();
+        assert.ok(total > 1, 'Mesa de Diagnóstico sin pestañas');
+        await tabs.first().focus();
+        await page.keyboard.press('Home');
+        for (let i=0; i<total; i++) {
+          if (i>0) await page.keyboard.press('ArrowRight');
+          const tab = tabs.nth(i);
+          const panelId = await tab.getAttribute('aria-controls');
+          assert.ok(panelId);
+          assert.equal(await tab.getAttribute('aria-selected'), 'true');
+          assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-controls')),panelId);
+          assert.equal(await page.locator('.symptom-card[aria-selected="true"]').count(),1);
+          assert.equal(await page.locator('.workbench-panel:not([hidden])').count(),1);
+          const panel = page.locator('#'+panelId);
+          assert.ok(await panel.isVisible());
+          assert.equal(await panel.evaluate(el=>getComputedStyle(el).opacity),'1','El panel debe conservar contraste durante la transición');
+          const panelAudit = await new AxeBuilder({page}).include('#'+panelId).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+          if (panelAudit.violations.length) errors.push(panelId+' axe: '+JSON.stringify(panelAudit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))));
+          console.log('Mesa de Diagnóstico: '+panelId);
+        }
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+        await page.keyboard.press('End');
+        assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
+        await page.keyboard.press('Home');
+        assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+      }
       await page.setViewportSize({width:390,height:844});
       await page.reload();
       const toggle=page.locator('#navToggle');
