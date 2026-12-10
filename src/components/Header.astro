@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 const logoSrc = `${base}imagenes/logo-optimized.png`;
 const pathname = Astro.url.pathname;
 const isNvdaPage = pathname.includes('nvda-expert');
+const isHomePage = pathname === base || pathname === '/';
 ---
 
 <header class="site-header" id="cabecera">
@@ -45,7 +46,7 @@ const isNvdaPage = pathname.includes('nvda-expert');
     <!-- Navegación Principal -->
     <nav class="nav-shell" id="navShell" aria-label="Navegación principal">
       <ul class="nav-list" id="navMenu">
-        <li><a class="nav-link" href={`${base}#inicio`} aria-current={!isNvdaPage ? 'page' : undefined}>Inicio</a></li>
+        <li><a class="nav-link" href={`${base}#inicio`} aria-current={isHomePage ? 'page' : undefined}>Inicio</a></li>
         <li><a class="nav-link nav-link--highlight" href={`${base}#diagnostico`}>Diagnóstico</a></li>
         <li><a class="nav-link" href={`${base}#servicios`}>Servicios</a></li>
         <li><a class="nav-link" href={`${base}#experiencia`}>Experiencia</a></li>
@@ -325,8 +326,7 @@ const isNvdaPage = pathname.includes('nvda-expert');
 
   if (toggleBtn && navShell) {
     const toggleMenu = (open?: boolean) => {
-      const isExpanded = open !== undefined ? open : (toggleBtn.getAttribute('aria-expanded') === 'true');
-      const newState = !isExpanded;
+      const newState = open !== undefined ? open : toggleBtn.getAttribute('aria-expanded') !== 'true';
       toggleBtn.setAttribute('aria-expanded', String(newState));
       toggleBtn.setAttribute('aria-label', newState ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
       navShell.classList.toggle('is-open', newState);
