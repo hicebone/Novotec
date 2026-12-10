@@ -375,16 +375,15 @@ const symptoms = [
 
   .workbench-panel.is-active:not([hidden]) {
     display: block;
-    animation: panelFadeIn 200ms ease;
+    /* Mantener opacidad completa para preservar contraste durante el cambio de panel. */
+    animation: panelSlideIn 200ms ease;
   }
 
-  @keyframes panelFadeIn {
+  @keyframes panelSlideIn {
     from {
-      opacity: 0;
       transform: translateY(4px);
     }
     to {
-      opacity: 1;
       transform: translateY(0);
     }
   }
