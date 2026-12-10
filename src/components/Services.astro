@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { localServices } from '../data/localServices';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -189,6 +190,9 @@ const services = [
             </ul>
 
             <div class="sheet-actions">
+              {localServices.filter(service => service.id === item.id).map(service => (
+                <a href={`${base}${service.slug}/`} class="service-detail-link">Más información: {service.title}</a>
+              ))}
               <a
                 href={`https://wa.me/${item.phone}?text=${encodeURIComponent(item.waMsg)}`}
                 class="btn btn-whatsapp sheet-btn"
@@ -208,6 +212,7 @@ const services = [
 </section>
 
 <style>
+  .service-detail-link { display: block; margin-bottom: 0.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
   .services-section {
     background-color: var(--color-bg);
   }
