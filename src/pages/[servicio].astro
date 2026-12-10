@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { localServices } from '../data/localServices';
+
+export function getStaticPaths() {
+  return localServices.map(service => ({
+    params: { servicio: service.slug },
+    props: { service }
+  }));
+}
+const { service } = Astro.props;
+const canonicalUrl = 'https://novotec.mx/' + service.slug + '/';
+const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, quisiera cotizar: ' + service.title);
+const related = localServices.filter(item => item.slug !== service.slug);
+---
+<Layout title={service.title + ' | Novotec'} description={service.description} canonicalUrl={canonicalUrl} pageType="service">
+  <Header />
+  <main id="contenido-principal" tabindex="-1">
+    <section class="section" aria-labelledby="service-title">
+      <div class="container service-content">
+        <nav aria-label="Ruta de navegación">
+          <ol class="breadcrumbs">
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/#servicios">Servicios</a></li>
+            <li aria-current="page">{service.title}</li>
+          </ol>
+        </nav>
+        <h1 id="service-title">{service.title}</h1>
+        <p class="lead">{service.description}</p>
+        <p>{service.intro}</p>
+        <section aria-labelledby="symptoms-title">
+          <h2 id="symptoms-title">Problemas que podemos revisar</h2>
+          <ul>{service.symptoms.map(symptom => <li>{symptom}</li>)}</ul>
+        </section>
+        <section aria-labelledby="advice-title">
+          <h2 id="advice-title">Antes de solicitar el servicio</h2>
+          <p>{service.advice}</p>
+        </section>
+        <section aria-labelledby="quote-title">
+          <h2 id="quote-title">Diagnóstico y cotización</h2>
+          <p>En Novotec Hermosillo contamos con más de 25 años de experiencia en soporte técnico. Revisamos el caso y acordamos el alcance y presupuesto antes de intervenir. Los costos y tiempos dependen del diagnóstico y de la disponibilidad de refacciones.</p>
+          <div class="service-actions">
+            <a class="btn btn-whatsapp" href={whatsApp}>Cotizar por WhatsApp</a>
+            <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
+          </div>
+          <p>Horario: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00.</p>
+          <p><a href="/#diagnostico">Consultar la Mesa de Diagnóstico</a></p>
+        </section>
+        <nav aria-labelledby="related-title">
+          <h2 id="related-title">Otros servicios de Novotec</h2>
+          <ul>{related.map(item => <li><a href={'/' + item.slug + '/'}>{item.title}</a></li>)}</ul>
+          <p><a href="/nvda-expert/">Conocer nuestra especialización en NVDA y accesibilidad</a></p>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+<style>
+  .service-content { max-width: 860px; }
+  .service-content h1 { font-size: clamp(1.8rem, 4vw, 3rem); margin-block: 1.25rem; }
+  .service-content h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); margin-block: 2rem 0.7rem; }
+  .service-content p { margin-block: 0.75rem; }
+  .lead { font-size: 1.15rem; }
+  .service-content ul { list-style: disc; padding-inline-start: 1.5rem; }
+  .service-content li { margin-block: 0.35rem; }
+  .service-content a:not(.btn) { text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; }
+  .service-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+</style>
