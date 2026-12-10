@@ -1,7 +1,7 @@
 ---
 interface Props {
   siteUrl?: string;
-  pageType?: 'home' | 'nvda-expert' | 'not-found';
+  pageType?: 'home' | 'nvda-expert' | 'not-found' | 'service';
   canonicalUrl?: string;
   pageTitle?: string;
   pageDescription?: string;
@@ -219,7 +219,14 @@ const websiteNode = {
   }
 };
 
-const breadcrumbNode = pageType === "nvda-expert"
+const breadcrumbNode = pageType === "service" ? {
+  "@type": "BreadcrumbList",
+  "@id": `${canonicalUrl}#breadcrumb`,
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Inicio", "item": `${siteUrl}/`},
+    {"@type": "ListItem", "position": 2, "name": pageTitle, "item": canonicalUrl}
+  ]
+} : pageType === "nvda-expert"
   ? {
       "@type": "BreadcrumbList",
       "@id": `${canonicalUrl}#breadcrumb`,
@@ -345,6 +352,11 @@ const graph: Record<string, unknown>[] = [
 
 if (pageType === "home") {
   graph.push(faqNode);
+}
+if (pageType === "service") {
+  const serviceId = `${canonicalUrl}#service`;
+  webPageNode.mainEntity = {"@id": serviceId};
+  graph.push({"@type": "Service", "@id": serviceId, "name": pageTitle.replace(" | Novotec", ""), "description": pageDescription, "url": canonicalUrl, "provider": {"@id": `${siteUrl}/#business`}, "areaServed": {"@type": "City", "name": "Hermosillo"}});
 }
 
 const schemaData = {
