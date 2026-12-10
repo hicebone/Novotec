@@ -54,37 +54,3 @@ jobs:
             audit-full.json
             audit-production.json
           retention-days: 7
-  security-candidate:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Probar versión corregida de css-what sin degradar Astro
-        run: |
-          npm pkg set overrides.css-what=8.1.0
-          npm install --package-lock-only --ignore-scripts
-          git diff -- package.json package-lock.json
-          npm ci
-          npm ls astro svgo css-select css-what
-      - run: npm run check
-      - run: npm run build
-      - run: npm install --no-save --package-lock=false playwright@1.65.2 @axe-core/playwright@4.10.2
-      - run: npx playwright install --with-deps chromium
-      - run: node scripts/audit-seo.mjs
-      - name: Verificar seguridad de la solución candidata
-        run: |
-          npm ci
-          npm audit --audit-level=moderate
-      - name: Guardar propuesta de dependencias
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: novotec-security-candidate
-          path: |
-            package.json
-            package-lock.json
-          retention-days: 7
