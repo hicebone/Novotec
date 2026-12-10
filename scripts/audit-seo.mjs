@@ -70,7 +70,7 @@ try {
       await page.keyboard.press('Enter');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'contenido-principal','Salto al contenido');
       const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-      if(axe.violations.length) errors.push(route+' axe: '+JSON.stringify(axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))));
+      if(axe.violations.length) errors.push(route+' axe: '+JSON.stringify(axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:[...n.any,...n.all,...n.none].map(x=>({id:x.id,data:x.data}))}))}))));
       if (route === '/') {
         const tabs = page.locator('.symptom-card[role="tab"]');
         const total = await tabs.count();
@@ -90,7 +90,7 @@ try {
           assert.ok(await panel.isVisible());
           assert.equal(await panel.evaluate(el=>getComputedStyle(el).opacity),'1','El panel debe conservar contraste durante la transición');
           const panelAudit = await new AxeBuilder({page}).include('#'+panelId).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-          if (panelAudit.violations.length) errors.push(panelId+' axe: '+JSON.stringify(panelAudit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))));
+          if (panelAudit.violations.length) errors.push(panelId+' axe: '+JSON.stringify(panelAudit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,checks:[...n.any,...n.all,...n.none].map(x=>({id:x.id,data:x.data}))}))}))));
           console.log('Mesa de Diagnóstico: '+panelId);
         }
         await page.keyboard.press('ArrowRight');
