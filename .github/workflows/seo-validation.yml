@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - run: npm install --no-save --package-lock=false playwright@1.51.1 @axe-core/playwright@4.10.2
+      - run: npm install --no-save --package-lock=false playwright@1.65.2 @axe-core/playwright@4.10.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/audit-seo.mjs
