@@ -375,17 +375,8 @@ const symptoms = [
 
   .workbench-panel.is-active:not([hidden]) {
     display: block;
-    /* Mantener opacidad completa para preservar contraste durante el cambio de panel. */
-    animation: panelSlideIn 200ms ease;
-  }
-
-  @keyframes panelSlideIn {
-    from {
-      transform: translateY(4px);
-    }
-    to {
-      transform: translateY(0);
-    }
+    background-color: #0b0f17;
+    color: #f8fafc;
   }
 
   .panel-badge-row {
@@ -399,8 +390,8 @@ const symptoms = [
     font-family: var(--font-mono);
     font-size: 0.8rem;
     font-weight: var(--font-weight-bold);
-    color: var(--color-focus-inverse);
-    background-color: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+    background-color: #172f43;
     border: 1px solid rgba(56, 189, 248, 0.3);
     padding: 0.25rem 0.65rem;
     border-radius: var(--radius-xs);
@@ -411,6 +402,7 @@ const symptoms = [
     font-size: 1.35rem;
     font-weight: var(--font-weight-bold);
     color: #ffffff;
+    background-color: #0b0f17;
     line-height: 1.3;
     margin-bottom: 1.25rem;
     text-align: left;
@@ -503,15 +495,16 @@ const symptoms = [
     width: 100%;
   }
 
-  .panel-cta-sec {
+  .panel-actions .panel-cta-sec {
     width: 100%;
-    background-color: transparent;
-    color: var(--color-text-inverse);
-    border-color: var(--color-dark-border);
+    background-color: #1a2234;
+    color: #f8fafc;
+    border-color: #94a3b8;
   }
 
-  .panel-cta-sec:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+  .panel-actions .panel-cta-sec:hover,
+  .panel-actions .panel-cta-sec:focus-visible {
+    background-color: #222d42;
     border-color: #ffffff;
     color: #ffffff;
   }
