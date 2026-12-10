@@ -40,7 +40,8 @@ const titles=new Set(), descriptions=new Set();
 try {
   browser=await chromium.launch();
   for (const route of routes) {
-    const page=await browser.newPage({viewport:{width:1280,height:900}});
+    const context=await browser.newContext({viewport:{width:1280,height:900}});
+    const page=await context.newPage();
     try {
       // No enviar tráfico a terceros ni abrir enlaces de WhatsApp.
       await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
@@ -81,7 +82,7 @@ try {
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'navToggle');
       console.log('Verificación de estructura, SEO y teclado: '+route);
     } catch(e) { errors.push(route+': '+e.stack); }
-    finally {await page.close();}
+    finally {await context.close();}
   }
 } finally { if(browser) await browser.close(); await new Promise(r=>server.close(r)); }
 if(errors.length) { console.error(errors.join('\n\n')); process.exitCode=1; }
