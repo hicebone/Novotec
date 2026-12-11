@@ -17,7 +17,7 @@ interface Props {
 }
 
 const {
-  title = "Reparación de Computadoras en Hermosillo | Novotec",
+  title = "Novotec | Servicio Técnico de Computadoras en Hermosillo",
   description = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
   canonicalUrl = "https://novotec.mx/",
   ogImage = "/imagenes/opt/reparacion-optimizada.webp",
@@ -59,7 +59,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
     <meta name="author" content="Novotec Hermosillo" />
     <meta name="format-detection" content="telephone=yes" />
     <meta name="theme-color" content="#07111f" />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta name="google-site-verification" content="f5d5zmPTTqx5TObgbaS3w4WriQfcrLN_uvWDIUKK-sE" />
 
     <!-- Geo Tags para SEO Local Hermosillo, Sonora -->
@@ -121,17 +121,27 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
             return 'direct';
           }
         }
+        function isLocalOrAutomation() {
+          try {
+            if (navigator.webdriver) return true;
+            var host = (window.location.hostname || '').toLowerCase();
+            if (window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+          } catch (e) {}
+          return false;
+        }
         function sendPrivateBeacon(eventType, path) {
           try {
-            if (navigator.webdriver) return;
+            if (isLocalOrAutomation()) return;
             var payload = JSON.stringify({
               event_type: eventType,
               path: path || window.location.pathname || '/',
               referrer_host: getRefHost()
             });
+            var sent = false;
             if (navigator.sendBeacon) {
-              navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
-            } else if (window.fetch) {
+              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+            }
+            if (!sent && window.fetch) {
               fetch(STATS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
             }
           } catch (e) {}

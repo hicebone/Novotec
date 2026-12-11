@@ -247,8 +247,8 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
               <span>Ir al formulario de contacto</span>
             </a>
           </div>
-          <nav aria-labelledby="servicios-nvda-title" style="margin-top: 2rem;">
-            <h3 id="servicios-nvda-title" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Servicios técnicos relacionados en Hermosillo</h3>
+          <nav aria-labelledby="servicios-relacionados-nvda-title" style="margin-top: 2rem;">
+            <h3 id="servicios-relacionados-nvda-title" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Servicios técnicos relacionados en Hermosillo</h3>
             <ul class="nvda-contact-list">
               <li><a href={`${base}soporte-tecnico-remoto/`} class="inline-link">Soporte técnico remoto desde Hermosillo</a></li>
               <li><a href={`${base}optimizacion-de-computadoras/`} class="inline-link">Optimización de computadoras e instalación de SSD</a></li>
@@ -292,6 +292,9 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
   }
 
   .breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: #9bc8ff;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -511,6 +514,9 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
   }
 
   .inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--color-primary-dark);
     font-weight: var(--font-weight-bold);
     text-decoration: underline;

@@ -120,7 +120,7 @@ const symptoms = [
               )}
             </div>
             <span class="symptom-title">{s.title}</span>
-            <p class="symptom-short">{s.shortDesc}</p>
+            <span class="symptom-short">{s.shortDesc}</span>
             <span class="symptom-action" aria-hidden="true">
               <span>Ver dictamen y solución</span>
               <Icon name="chevron-down" size={18} />
@@ -297,6 +297,7 @@ const symptoms = [
   }
 
   .symptom-short {
+    display: block;
     font-size: 0.9rem;
     color: var(--color-text-muted);
     line-height: 1.5;

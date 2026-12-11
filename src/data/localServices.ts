@@ -17,7 +17,7 @@ export const localServices = [
     "id": "pc",
     "slug": "reparacion-de-computadoras",
     "title": "Reparación de computadoras de escritorio en Hermosillo",
-    "seoTitle": "Reparación de computadoras en Hermosillo | Novotec",
+    "seoTitle": "Reparación de Computadoras en Hermosillo | Novotec",
     "description": "Mantenimiento y reparación de computadoras de escritorio en Hermosillo para hogar, oficina y gamer. Diagnóstico honesto y garantía. Cotiza por WhatsApp.",
     "intro": "Las fallas de encendido y los reinicios pueden estar relacionados con la fuente de alimentación, temperatura, memoria o componentes. Un diagnóstico ayuda a evitar compras innecesarias.",
     "symptoms": [

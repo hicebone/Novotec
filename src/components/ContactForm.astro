@@ -621,7 +621,26 @@ import Icon from './Icon.astro';
       const waUrl = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeWA)}`;
 
       statusEl.className = 'form-status status-success';
-      statusEl.innerHTML = `<strong>¡Excelente!</strong> Se está abriendo WhatsApp con tu cotización estructurada.<br><span style="font-size: 0.9rem;">Si la ventana no se abrió de inmediato, <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="color: #0b5fff; text-decoration: underline; font-weight: bold;">haz clic aquí para abrir WhatsApp</a>.</span>`;
+      statusEl.textContent = '';
+      const strongOk = document.createElement('strong');
+      strongOk.textContent = '¡Excelente!';
+      statusEl.appendChild(strongOk);
+      statusEl.appendChild(document.createTextNode(' Se está abriendo WhatsApp con tu cotización estructurada.'));
+      statusEl.appendChild(document.createElement('br'));
+      const fallbackSpan = document.createElement('span');
+      fallbackSpan.style.fontSize = '0.9rem';
+      fallbackSpan.appendChild(document.createTextNode('Si la ventana no se abrió de inmediato, '));
+      const waFallbackLink = document.createElement('a');
+      waFallbackLink.href = waUrl;
+      waFallbackLink.target = '_blank';
+      waFallbackLink.rel = 'noopener noreferrer';
+      waFallbackLink.style.color = '#0b5fff';
+      waFallbackLink.style.textDecoration = 'underline';
+      waFallbackLink.style.fontWeight = 'bold';
+      waFallbackLink.textContent = 'haz clic aquí para abrir WhatsApp';
+      fallbackSpan.appendChild(waFallbackLink);
+      fallbackSpan.appendChild(document.createTextNode('.'));
+      statusEl.appendChild(fallbackSpan);
 
       // Intentar abrir WhatsApp
       let opened = false;
