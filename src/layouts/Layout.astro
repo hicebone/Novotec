@@ -3,6 +3,11 @@ import SkipLink from '../components/SkipLink.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import '../styles/global.css';
 
+interface ServiceFaqItem {
+  question: string;
+  answer: string;
+}
+
 interface Props {
   title?: string;
   description?: string;
@@ -14,6 +19,7 @@ interface Props {
   noindex?: boolean;
   preloadLcpImage?: string;
   pageType?: 'home' | 'nvda-expert' | 'not-found' | 'service';
+  serviceFaqs?: ServiceFaqItem[];
 }
 
 const {
@@ -26,7 +32,8 @@ const {
   ogImageHeight = "418",
   noindex = false,
   preloadLcpImage,
-  pageType = "home"
+  pageType = "home",
+  serviceFaqs = []
 } = Astro.props;
 
 const siteUrl = "https://novotec.mx";
@@ -104,6 +111,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
       canonicalUrl={canonicalUrl}
       pageTitle={title}
       pageDescription={description}
+      serviceFaqs={serviceFaqs}
     />
   </head>
   <body>
