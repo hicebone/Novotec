@@ -107,16 +107,16 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         <nav aria-labelledby="related-title" class="related-nav">
           <h2 id="related-title">Servicios relacionados que te pueden ayudar</h2>
           <ul>
-            {priorityRelated.map(item => <li><a href={'/' + item.slug + '/'}>{item.title}</a></li>)}
+            {priorityRelated.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
             {service.relatedSlugs.includes('nvda-expert') && (
               <li><a href="/nvda-expert/">Especialización y certificación NVDA Expert 2025</a></li>
             )}
           </ul>
           {otherServices.length > 0 && (
             <>
-              <h3>Otros servicios de soporte en Hermosillo</h3>
+              <h3>Otros servicios de Novotec</h3>
               <ul>
-                {otherServices.map(item => <li><a href={'/' + item.slug + '/'}>{item.title}</a></li>)}
+                {otherServices.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
               </ul>
             </>
           )}

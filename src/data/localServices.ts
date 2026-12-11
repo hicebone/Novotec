@@ -238,16 +238,16 @@ export const localServices: LocalService[] = [
     seoTitle: "Formateo e Instalación de Windows en Hermosillo | Novotec",
     description: "Formateo e instalación de Windows en Hermosillo con respaldo preventivo de archivos, controladores oficiales y configuración limpia. Cotiza por WhatsApp.",
     leadSummary: "Formateo limpio e instalación profesional de Windows en Hermosillo, protegiendo previamente tus documentos importantes y dejando controladores oficiales listos para trabajar.",
-    intro: "Un formateo bien ejecutado devuelve estabilidad cuando Windows no arranca, acumula errores tras actualizaciones fallidas o estrena un disco SSD nuevo. Antes de borrar cualquier partición revisamos la salud del disco y acordamos el respaldo exacto de tu información.",
+    intro: "Una reinstalación desde cero devuelve estabilidad cuando Windows no arranca, acumula errores tras actualizaciones fallidas o estrena un disco SSD nuevo. Antes de borrar cualquier partición revisamos la salud del disco y acordamos el respaldo exacto de tu información.",
     symptoms: [
       "Windows no inicia, entra en bucle de reparación automática o muestra pantallas azules",
-      "Necesitas formateo completo por lentitud acumulada, errores graves o venta de equipo",
+      "Sistema lento por archivos acumulados, fallos graves o entrega de equipo a otro usuario",
       "Instalación limpia tras cambio de disco duro a SSD",
       "Falta de audio, Wi-Fi o resolución correcta por controladores dañados"
     ],
     processSteps: [
       "Revisión de salud del disco (SMART) y confirmación de archivos, carpetas y favoritos a respaldar.",
-      "Respaldo preventivo verificado antes de realizar cualquier formateo de la unidad.",
+      "Respaldo preventivo verificado antes de restablecer la unidad e iniciar la instalación.",
       "Instalación limpia de la versión de Windows compatible y descarga de controladores oficiales del fabricante.",
       "Configuración básica de actualizaciones, navegador, lector PDF/ofimática y retorno ordenado de tus archivos."
     ],
@@ -258,18 +258,18 @@ export const localServices: LocalService[] = [
     ],
     limitations: [
       "Requiere contar con licencia válida de Windows (digital vinculada al equipo o proporcionada por el cliente) y claves de software propietario que necesites reinstalar.",
-      "Si el disco duro físico presenta fallas graves de lectura, debe atenderse o reemplazarse la unidad antes del formateo."
+      "Si el disco duro físico presenta fallas graves de lectura, debe atenderse o reemplazarse la unidad antes de reinstalar."
     ],
-    advice: "Anota qué programas específicos utilizas en tu trabajo o escuela y ten a la mano las licencias de aplicaciones especializadas antes del formateo.",
-    areaNote: "Formateo e instalación de Windows a domicilio o en taller dentro de Hermosillo, Sonora.",
+    advice: "Anota qué programas específicos utilizas en tu trabajo o escuela y ten a la mano las licencias de aplicaciones especializadas antes de la intervención.",
+    areaNote: "Servicio a domicilio o en taller dentro de Hermosillo, Sonora.",
     ctaLabel: "Cotizar formateo e instalación de Windows",
     faqs: [
       {
         question: "¿Hacen formateo sin borrar mis fotos, documentos o archivos de trabajo?",
-        answer: "Sí. El respaldo preventivo es el paso previo obligatorio cuando tus archivos siguen accesibles; verificamos contigo qué carpetas se conservan antes de formatear."
+        answer: "Sí. El respaldo preventivo es el paso previo obligatorio cuando tus archivos siguen accesibles; verificamos contigo qué carpetas se conservan antes de restablecer el sistema."
       },
       {
-        question: "¿Después del formateo quedan funcionando el Wi-Fi, sonido y cámara?",
+        question: "¿Después de reinstalar Windows quedan funcionando el Wi-Fi, sonido y cámara?",
         answer: "Sí. Instalamos los controladores oficiales correspondientes al modelo exacto de tu equipo para que video, red, audio y puertos funcionen correctamente."
       },
       {
