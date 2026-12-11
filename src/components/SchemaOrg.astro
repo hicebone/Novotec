@@ -11,7 +11,7 @@ const {
   siteUrl = "https://novotec.mx",
   pageType = "home",
   canonicalUrl = "https://novotec.mx/",
-  pageTitle = "Reparación de Computadoras en Hermosillo | Novotec",
+  pageTitle = "Novotec | Servicio Técnico de Computadoras en Hermosillo",
   pageDescription = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico."
 } = Astro.props;
 
@@ -281,11 +281,14 @@ const webPageNode: Record<string, unknown> = {
   },
   "about": pageType === "nvda-expert"
     ? { "@id": `${siteUrl}/#gerardo-novoa` }
-    : { "@id": `${siteUrl}/#business` },
-  "breadcrumb": {
-    "@id": breadcrumbNode["@id"]
-  }
+    : { "@id": `${siteUrl}/#business` }
 };
+
+if (pageType !== "not-found") {
+  webPageNode.breadcrumb = {
+    "@id": breadcrumbNode["@id"]
+  };
+}
 
 if (pageType === "nvda-expert") {
   webPageNode.mainEntity = {
@@ -352,14 +355,20 @@ const faqNode = {
   ]
 };
 
-const graph: Record<string, unknown>[] = [
-  businessNode,
-  personNode,
-  credentialNode,
-  websiteNode,
-  webPageNode,
-  breadcrumbNode
-];
+const graph: Record<string, unknown>[] = pageType === "not-found"
+  ? [
+      businessNode,
+      websiteNode,
+      webPageNode
+    ]
+  : [
+      businessNode,
+      personNode,
+      credentialNode,
+      websiteNode,
+      webPageNode,
+      breadcrumbNode
+    ];
 
 if (pageType === "home") {
   graph.push(faqNode);

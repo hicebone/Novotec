@@ -14,6 +14,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   description="La página que buscas no existe o ha sido movida. Regresa a la página principal de Novotec Hermosillo."
   canonicalUrl="https://novotec.mx/404.html"
   noindex={true}
+  pageType="not-found"
 >
   <Header />
 
@@ -25,6 +26,8 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         <p class="not-found-desc">
           Lo sentimos, la página que buscas no existe o ha sido reubicada. Puedes volver a la página de inicio o escribirnos directamente para ayudarte con tu computadora.
         </p>
+
+        <h2 class="sr-only">Opciones para continuar en Novotec Hermosillo</h2>
 
         <div class="not-found-actions">
           <a href={base} class="btn btn-primary">

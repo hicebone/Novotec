@@ -17,7 +17,7 @@ interface Props {
 }
 
 const {
-  title = "Reparación de Computadoras en Hermosillo | Novotec",
+  title = "Novotec | Servicio Técnico de Computadoras en Hermosillo",
   description = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
   canonicalUrl = "https://novotec.mx/",
   ogImage = "/imagenes/opt/reparacion-optimizada.webp",
@@ -59,7 +59,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
     <meta name="author" content="Novotec Hermosillo" />
     <meta name="format-detection" content="telephone=yes" />
     <meta name="theme-color" content="#07111f" />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta name="google-site-verification" content="f5d5zmPTTqx5TObgbaS3w4WriQfcrLN_uvWDIUKK-sE" />
 
     <!-- Geo Tags para SEO Local Hermosillo, Sonora -->
@@ -121,48 +121,113 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
             return 'direct';
           }
         }
-        function sendPrivateBeacon(eventType, path) {
+        function isLocalOrAutomation() {
           try {
-            if (navigator.webdriver) return;
+            if (navigator.webdriver) return true;
+            var host = (window.location.hostname || '').toLowerCase();
+            if (window.location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+          } catch (e) {}
+          return false;
+        }
+        function getEntryPath() {
+          try {
+            var current = window.location.pathname || '/';
+            var stored = sessionStorage.getItem('novotec_entry_path');
+            if (!stored) {
+              sessionStorage.setItem('novotec_entry_path', current);
+              return current;
+            }
+            return stored;
+          } catch (e) {
+            return window.location.pathname || '/';
+          }
+        }
+        function getServiceSlugFromElement(el) {
+          try {
+            var card = el && el.closest ? el.closest('[id^="servicio-"], [id^="panel-"], [data-target]') : null;
+            if (card) {
+              var dt = card.getAttribute('data-target');
+              if (dt) return 'diagnostico-' + dt;
+              var cid = card.getAttribute('id') || '';
+              if (cid.indexOf('servicio-') === 0) return cid.slice(9);
+              if (cid.indexOf('panel-') === 0) return 'diagnostico-' + cid.slice(6);
+            }
+          } catch (e) {}
+          var p = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+          return p || 'inicio';
+        }
+        function sendPrivateBeacon(eventType, path, serviceSlug) {
+          try {
+            if (isLocalOrAutomation()) return;
             var payload = JSON.stringify({
               event_type: eventType,
               path: path || window.location.pathname || '/',
+              entry_path: getEntryPath(),
+              service_slug: serviceSlug || getServiceSlugFromElement(null),
               referrer_host: getRefHost()
             });
+            var sent = false;
             if (navigator.sendBeacon) {
-              navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
-            } else if (window.fetch) {
+              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+            }
+            if (!sent && window.fetch) {
               fetch(STATS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
             }
           } catch (e) {}
         }
-        function recordConversion(type, label) {
+        function recordConversion(type, label, serviceSlug) {
           try {
             var raw = localStorage.getItem(STORAGE_KEY);
-            var data = raw ? JSON.parse(raw) : { whatsapp_click: 0, phone_click: 0, form_submit: 0, byPath: {} };
+            var data = raw ? JSON.parse(raw) : { whatsapp_click: 0, phone_click: 0, form_start: 0, form_submit: 0, diagnostic_tab_select: 0, byPath: {} };
             data[type] = (data[type] || 0) + 1;
             var path = window.location.pathname || '/';
             data.byPath[path] = (data.byPath[path] || 0) + 1;
             data.updatedAt = new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            window.dispatchEvent(new CustomEvent('novotec:conversion', { detail: { type: type, path: path, label: label || '' } }));
-            sendPrivateBeacon(type, path);
+            window.dispatchEvent(new CustomEvent('novotec:conversion', { detail: { type: type, path: path, service: serviceSlug || '', label: label || '' } }));
+            sendPrivateBeacon(type, path, serviceSlug);
           } catch (e) {}
         }
-        sendPrivateBeacon('page_view', window.location.pathname || '/');
+        sendPrivateBeacon('page_view', window.location.pathname || '/', getServiceSlugFromElement(null));
         document.addEventListener('click', function (ev) {
+          var tab = ev.target && ev.target.closest ? ev.target.closest('.symptom-card[role="tab"]') : null;
+          if (tab) {
+            recordConversion('diagnostic_tab_select', tab.getAttribute('data-target') || '', getServiceSlugFromElement(tab));
+            return;
+          }
           var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
           if (!link) return;
           var href = link.getAttribute('href') || '';
           if (href.indexOf('wa.me/') !== -1) {
-            recordConversion('whatsapp_click', (link.textContent || '').trim().slice(0, 60));
+            recordConversion('whatsapp_click', (link.textContent || '').trim().slice(0, 60), getServiceSlugFromElement(link));
           } else if (href.indexOf('tel:') === 0) {
-            recordConversion('phone_click', href);
+            recordConversion('phone_click', 'tel', getServiceSlugFromElement(link));
+          }
+        }, { passive: true });
+        document.addEventListener('keydown', function (ev) {
+          var tab = ev.target && ev.target.closest ? ev.target.closest('.symptom-card[role="tab"]') : null;
+          if (!tab) return;
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Home' || ev.key === 'End') {
+            setTimeout(function () {
+              var active = document.querySelector('.symptom-card[role="tab"][aria-selected="true"]');
+              if (active) {
+                recordConversion('diagnostic_tab_select', active.getAttribute('data-target') || '', getServiceSlugFromElement(active));
+              }
+            }, 0);
+          }
+        }, { passive: true });
+        var formStarted = false;
+        document.addEventListener('focusin', function (ev) {
+          if (formStarted) return;
+          var form = ev.target && ev.target.closest ? ev.target.closest('#contactForm') : null;
+          if (form) {
+            formStarted = true;
+            recordConversion('form_start', 'contactForm', getServiceSlugFromElement(form));
           }
         }, { passive: true });
         document.addEventListener('submit', function (ev) {
           if (ev.target && ev.target.id === 'contactForm') {
-            recordConversion('form_submit', 'contactForm');
+            recordConversion('form_submit', 'contactForm', getServiceSlugFromElement(ev.target));
           }
         });
       })();
