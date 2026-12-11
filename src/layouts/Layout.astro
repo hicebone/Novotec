@@ -112,6 +112,30 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
     <script is:inline>
       (function () {
         var STORAGE_KEY = 'novotec_conversions_v1';
+        var STATS_ENDPOINT = 'https://stats.novotec.mx/api/event';
+        function getRefHost() {
+          try {
+            if (!document.referrer) return 'direct';
+            return new URL(document.referrer).hostname || 'direct';
+          } catch (e) {
+            return 'direct';
+          }
+        }
+        function sendPrivateBeacon(eventType, path) {
+          try {
+            if (navigator.webdriver) return;
+            var payload = JSON.stringify({
+              event_type: eventType,
+              path: path || window.location.pathname || '/',
+              referrer_host: getRefHost()
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+            } else if (window.fetch) {
+              fetch(STATS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+            }
+          } catch (e) {}
+        }
         function recordConversion(type, label) {
           try {
             var raw = localStorage.getItem(STORAGE_KEY);
@@ -122,8 +146,10 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
             data.updatedAt = new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             window.dispatchEvent(new CustomEvent('novotec:conversion', { detail: { type: type, path: path, label: label || '' } }));
+            sendPrivateBeacon(type, path);
           } catch (e) {}
         }
+        sendPrivateBeacon('page_view', window.location.pathname || '/');
         document.addEventListener('click', function (ev) {
           var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
           if (!link) return;
