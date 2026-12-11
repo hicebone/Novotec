@@ -18,6 +18,8 @@ const {
 const nvAccessDirectoryUrl = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
 const certificatePdfUrl = `${siteUrl}/certificados/certificado-nvda-expert-gerardo-hiram-novoa-blanco-00917.pdf`;
 const badgeImageUrl = `${siteUrl}/imagenes/nvda-certified-expert-2025.png`;
+// URL oficial de Google Business Profile: completar solo con el enlace verificado por el propietario.
+const googleBusinessProfileUrl = "";
 
 const credentialNode = {
   "@type": "EducationalOccupationalCredential",
@@ -127,8 +129,17 @@ const businessNode = {
   ],
   "sameAs": [
     "https://facebook.com/elnovotech",
-    "https://wa.me/526625085372"
+    "https://wa.me/526625085372",
+    ...(googleBusinessProfileUrl ? [googleBusinessProfileUrl] : [])
   ],
+  ...(googleBusinessProfileUrl ? { "hasMap": googleBusinessProfileUrl } : {}),
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+52-662-508-5372",
+    "contactType": "customer service",
+    "availableLanguage": "Spanish",
+    "areaServed": "MX"
+  },
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
     "name": "Servicios de Reparación, Soporte Técnico de Cómputo y Especialización en NVDA",

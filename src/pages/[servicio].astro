@@ -14,8 +14,9 @@ const { service } = Astro.props;
 const canonicalUrl = 'https://novotec.mx/' + service.slug + '/';
 const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, quisiera cotizar: ' + service.title);
 const related = localServices.filter(item => item.slug !== service.slug);
+const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
 ---
-<Layout title={service.title + ' | Novotec'} description={service.description} canonicalUrl={canonicalUrl} pageType="service">
+<Layout title={pageSeoTitle} description={service.description} canonicalUrl={canonicalUrl} pageType="service">
   <Header />
   <main id="contenido-principal" tabindex="-1">
     <section class="section" aria-labelledby="service-title">

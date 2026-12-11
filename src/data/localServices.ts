@@ -3,7 +3,8 @@ export const localServices = [
     "id": "laptops",
     "slug": "reparacion-de-laptops",
     "title": "Reparación de laptops en Hermosillo",
-    "description": "Diagnóstico de laptops que no encienden, se sobrecalientan o presentan fallas de pantalla, teclado y batería.",
+    "seoTitle": "Reparación de laptops en Hermosillo | Novotec",
+    "description": "Reparación de laptops en Hermosillo: fallas de encendido, pantalla, teclado, batería y calor. Más de 25 años de experiencia. Cotiza por WhatsApp.",
     "intro": "Una pantalla negra no siempre significa que la pantalla esté dañada: puede tratarse de alimentación, memoria o video. Revisamos el equipo antes de recomendar refacciones.",
     "symptoms": [
       "Laptop que no enciende o se apaga sola",
@@ -16,7 +17,8 @@ export const localServices = [
     "id": "pc",
     "slug": "reparacion-de-computadoras",
     "title": "Reparación de computadoras de escritorio en Hermosillo",
-    "description": "Mantenimiento y diagnóstico de computadoras de escritorio para hogares, oficinas y equipos gamer.",
+    "seoTitle": "Reparación de computadoras en Hermosillo | Novotec",
+    "description": "Mantenimiento y reparación de computadoras de escritorio en Hermosillo para hogar, oficina y gamer. Diagnóstico honesto y garantía. Cotiza por WhatsApp.",
     "intro": "Las fallas de encendido y los reinicios pueden estar relacionados con la fuente de alimentación, temperatura, memoria o componentes. Un diagnóstico ayuda a evitar compras innecesarias.",
     "symptoms": [
       "PC que no arranca o se reinicia",
@@ -29,7 +31,8 @@ export const localServices = [
     "id": "lentas",
     "slug": "optimizacion-de-computadoras",
     "title": "Optimización de computadoras e instalación de SSD en Hermosillo",
-    "description": "Evaluación de equipos lentos, actualización a SSD, ampliación de memoria RAM y optimización de Windows.",
+    "seoTitle": "Optimización de PC y SSD en Hermosillo | Novotec",
+    "description": "Optimización de computadoras lentas en Hermosillo: instalación de disco SSD, ampliación de RAM y limpieza de Windows. Cotiza tu mejora por WhatsApp.",
     "intro": "Antes de recomendar una actualización revisamos el almacenamiento, memoria disponible y compatibilidad. El cambio a SSD puede reducir mucho los tiempos de carga cuando el cuello de botella es un disco mecánico.",
     "symptoms": [
       "Windows tarda demasiado en iniciar",
@@ -42,7 +45,8 @@ export const localServices = [
     "id": "antivirus",
     "slug": "eliminacion-de-virus",
     "title": "Eliminación de virus y malware en Hermosillo",
-    "description": "Diagnóstico de malware, publicidad invasiva y problemas de seguridad en computadoras Windows.",
+    "seoTitle": "Eliminación de virus en Hermosillo | Novotec",
+    "description": "Eliminación de virus, malware y publicidad invasiva en computadoras Windows en Hermosillo. Desinfección segura protegiendo tus archivos. Cotiza hoy.",
     "intro": "La prioridad es proteger la información y determinar el alcance de la infección. Se evalúa si es posible desinfectar sin reinstalar el sistema.",
     "symptoms": [
       "Publicidad invasiva y cambios en el navegador",
@@ -55,7 +59,8 @@ export const localServices = [
     "id": "software",
     "slug": "instalacion-de-windows",
     "title": "Instalación de Windows en Hermosillo",
-    "description": "Reinstalación y configuración de Windows con respaldo preventivo, controladores oficiales y software autorizado.",
+    "seoTitle": "Instalación de Windows en Hermosillo | Novotec",
+    "description": "Instalación y configuración de Windows en Hermosillo con respaldo preventivo, controladores oficiales y software autorizado. Cotiza por WhatsApp.",
     "intro": "Antes de reinstalar se revisa el estado del disco, compatibilidad y licencia. Se acuerda qué información debe conservarse y qué programas se necesitan.",
     "symptoms": [
       "Windows no arranca o presenta errores frecuentes",
@@ -68,7 +73,8 @@ export const localServices = [
     "id": "recuperacion",
     "slug": "recuperacion-de-datos",
     "title": "Recuperación de datos y archivos en Hermosillo",
-    "description": "Evaluación de discos duros, SSD y memorias USB con archivos perdidos o dificultades de lectura.",
+    "seoTitle": "Recuperación de datos en Hermosillo | Novotec",
+    "description": "Recuperación de datos y archivos en Hermosillo para discos duros, SSD y memorias USB con fallas de lectura. Valoración previa honesta por WhatsApp.",
     "intro": "Cada caso depende del estado físico y lógico del medio. Se realiza una valoración previa; no se puede garantizar la recuperación de todos los datos.",
     "symptoms": [
       "Archivos eliminados accidentalmente",
@@ -81,7 +87,8 @@ export const localServices = [
     "id": "remoto",
     "slug": "soporte-tecnico-remoto",
     "title": "Soporte técnico remoto desde Hermosillo",
-    "description": "Asistencia a distancia para problemas de configuración, programas, impresoras y Windows.",
+    "seoTitle": "Soporte técnico remoto en Hermosillo | Novotec",
+    "description": "Soporte técnico remoto desde Hermosillo para Windows, programas, impresoras y configuración a distancia con autorización. Atención rápida por WhatsApp.",
     "intro": "La atención remota se realiza con autorización del cliente cuando existe conexión a internet y el problema no requiere manipulación física del equipo.",
     "symptoms": [
       "Configuración de programas y Windows",
@@ -94,7 +101,8 @@ export const localServices = [
     "id": "redes",
     "slug": "redes-wifi",
     "title": "Configuración y soporte de redes WiFi en Hermosillo",
-    "description": "Diagnóstico de problemas de conectividad, cobertura inalámbrica, routers e impresoras en red.",
+    "seoTitle": "Redes WiFi y conectividad en Hermosillo | Novotec",
+    "description": "Configuración y soporte de redes WiFi en Hermosillo: cobertura inalámbrica, routers e impresoras compartidas en hogar u oficina. Cotiza por WhatsApp.",
     "intro": "Se revisa si el problema está en la conexión del proveedor, el equipo de red o la cobertura de la vivienda u oficina antes de proponer soluciones.",
     "symptoms": [
       "Señal débil o desconexiones",
