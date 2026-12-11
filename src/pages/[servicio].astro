@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { localServices } from '../data/localServices';
+import { localServices, type LocalService } from '../data/localServices';
 
 export function getStaticPaths() {
   return localServices.map(service => ({
@@ -10,13 +10,29 @@ export function getStaticPaths() {
     props: { service }
   }));
 }
+
+interface Props {
+  service: LocalService;
+}
+
 const { service } = Astro.props;
 const canonicalUrl = 'https://novotec.mx/' + service.slug + '/';
-const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, quisiera cotizar: ' + service.title);
-const related = localServices.filter(item => item.slug !== service.slug);
+const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, quisiera información y cotización sobre: ' + service.title);
+const priorityRelated = service.relatedSlugs
+  .map(slug => localServices.find(item => item.slug === slug))
+  .filter((item): item is LocalService => Boolean(item));
+const otherServices = localServices.filter(
+  item => item.slug !== service.slug && !service.relatedSlugs.includes(item.slug)
+);
 const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
 ---
-<Layout title={pageSeoTitle} description={service.description} canonicalUrl={canonicalUrl} pageType="service">
+<Layout
+  title={pageSeoTitle}
+  description={service.description}
+  canonicalUrl={canonicalUrl}
+  pageType="service"
+  serviceFaqs={service.faqs}
+>
   <Header />
   <main id="contenido-principal" tabindex="-1">
     <section class="section" aria-labelledby="service-title">
@@ -28,31 +44,85 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
             <li aria-current="page">{service.title}</li>
           </ol>
         </nav>
+
         <h1 id="service-title">{service.title}</h1>
-        <p class="lead">{service.description}</p>
+        <p class="lead">{service.leadSummary}</p>
         <p>{service.intro}</p>
+
         <section aria-labelledby="symptoms-title">
-          <h2 id="symptoms-title">Problemas que podemos revisar</h2>
-          <ul>{service.symptoms.map(symptom => <li>{symptom}</li>)}</ul>
+          <h2 id="symptoms-title">Problemas y síntomas frecuentes que atendemos</h2>
+          <ul>
+            {service.symptoms.map(symptom => <li>{symptom}</li>)}
+          </ul>
         </section>
+
+        <section aria-labelledby="process-title">
+          <h2 id="process-title">Cómo atendemos tu equipo paso a paso</h2>
+          <ol class="process-steps">
+            {service.processSteps.map(step => <li>{step}</li>)}
+          </ol>
+        </section>
+
+        <section aria-labelledby="scope-title">
+          <h2 id="scope-title">Beneficios y alcance honesto del servicio</h2>
+          <h3>Qué aporta esta atención</h3>
+          <ul>
+            {service.benefits.map(benefit => <li>{benefit}</li>)}
+          </ul>
+          <h3>Limitaciones y consideraciones transparentes</h3>
+          <ul>
+            {service.limitations.map(limitation => <li>{limitation}</li>)}
+          </ul>
+        </section>
+
         <section aria-labelledby="advice-title">
-          <h2 id="advice-title">Antes de solicitar el servicio</h2>
+          <h2 id="advice-title">Recomendación antes de solicitar atención</h2>
           <p>{service.advice}</p>
         </section>
-        <section aria-labelledby="quote-title">
-          <h2 id="quote-title">Diagnóstico y cotización</h2>
-          <p>En Novotec Hermosillo contamos con más de 25 años de experiencia en soporte técnico. Revisamos el caso y acordamos el alcance y presupuesto antes de intervenir. Los costos y tiempos dependen del diagnóstico y de la disponibilidad de refacciones.</p>
+
+        <section aria-labelledby="faq-title">
+          <h2 id="faq-title">Preguntas frecuentes sobre este servicio</h2>
+          <div class="service-faqs">
+            {service.faqs.map(faq => (
+              <article class="service-faq-item">
+                <h3>{faq.question}</h3>
+                <p>{faq.answer}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="quote-title" class="service-cta-box">
+          <h2 id="quote-title">Solicita diagnóstico o cotización en Hermosillo</h2>
+          <p>{service.areaNote} Revisamos primero tu caso y acordamos alcance y presupuesto antes de intervenir.</p>
           <div class="service-actions">
-            <a class="btn btn-whatsapp" href={whatsApp}>Cotizar por WhatsApp</a>
+            <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
             <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
           </div>
-          <p>Horario: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00.</p>
-          <p><a href="/#diagnostico">Consultar la Mesa de Diagnóstico</a></p>
+          <p>Horario de atención: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00.</p>
+          <p><a href="/#contacto">Ir al formulario rápido de contacto</a></p>
+          <p><a href="/#diagnostico">Consultar la Mesa de Diagnóstico de síntomas</a></p>
         </section>
-        <nav aria-labelledby="related-title">
-          <h2 id="related-title">Otros servicios de Novotec</h2>
-          <ul>{related.map(item => <li><a href={'/' + item.slug + '/'}>{item.title}</a></li>)}</ul>
-          <p><a href="/nvda-expert/">Conocer nuestra especialización en NVDA y accesibilidad</a></p>
+
+        <nav aria-labelledby="related-title" class="related-nav">
+          <h2 id="related-title">Servicios relacionados que te pueden ayudar</h2>
+          <ul>
+            {priorityRelated.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
+            {service.relatedSlugs.includes('nvda-expert') && (
+              <li><a href="/nvda-expert/">Especialización y certificación NVDA Expert 2025</a></li>
+            )}
+          </ul>
+          {otherServices.length > 0 && (
+            <>
+              <h3>Otros servicios de Novotec</h3>
+              <ul>
+                {otherServices.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
+              </ul>
+            </>
+          )}
+          {!service.relatedSlugs.includes('nvda-expert') && (
+            <p><a href="/nvda-expert/">Conocer nuestra certificación oficial NVDA Expert 2025</a></p>
+          )}
         </nav>
       </div>
     </section>
@@ -63,10 +133,17 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
   .service-content { max-width: 860px; }
   .service-content h1 { font-size: clamp(1.8rem, 4vw, 3rem); margin-block: 1.25rem; }
   .service-content h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); margin-block: 2rem 0.7rem; }
+  .service-content h3 { font-size: clamp(1.05rem, 2.2vw, 1.25rem); margin-block: 1.25rem 0.45rem; }
   .service-content p { margin-block: 0.75rem; }
   .lead { font-size: 1.15rem; }
   .service-content ul { list-style: disc; padding-inline-start: 1.5rem; }
-  .service-content li { margin-block: 0.35rem; }
+  .process-steps { list-style: decimal; padding-inline-start: 1.5rem; }
+  .service-content li { margin-block: 0.45rem; }
+  .service-faqs { display: grid; gap: 1rem; margin-block: 1rem; }
+  .service-faq-item { border: 1px solid var(--color-primary-border, #bfdbfe); border-radius: 10px; padding: 1rem 1.15rem; background: var(--color-surface, #ffffff); }
+  .service-faq-item h3 { margin-top: 0; }
+  .service-faq-item p { margin-bottom: 0; }
+  .service-cta-box { margin-block: 2rem; padding: 1.25rem; border-radius: 12px; border: 1px solid var(--color-primary-border, #bfdbfe); background: var(--color-primary-light, #eff6ff); }
   .service-content a:not(.btn) { text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
   .service-content nav a:not(.btn), .service-content p > a:not(.btn):only-child { display: inline-flex; align-items: center; min-height: 24px; padding-block: 0.15rem; }
   .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; }

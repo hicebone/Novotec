@@ -1,10 +1,16 @@
 ---
+interface ServiceFaqItem {
+  question: string;
+  answer: string;
+}
+
 interface Props {
   siteUrl?: string;
   pageType?: 'home' | 'nvda-expert' | 'not-found' | 'service';
   canonicalUrl?: string;
   pageTitle?: string;
   pageDescription?: string;
+  serviceFaqs?: ServiceFaqItem[];
 }
 
 const {
@@ -12,7 +18,8 @@ const {
   pageType = "home",
   canonicalUrl = "https://novotec.mx/",
   pageTitle = "Novotec | Servicio Técnico de Computadoras en Hermosillo",
-  pageDescription = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico."
+  pageDescription = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
+  serviceFaqs = []
 } = Astro.props;
 
 const nvAccessDirectoryUrl = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
@@ -377,6 +384,20 @@ if (pageType === "service") {
   const serviceId = `${canonicalUrl}#service`;
   webPageNode.mainEntity = {"@id": serviceId};
   graph.push({"@type": "Service", "@id": serviceId, "name": pageTitle.replace(" | Novotec", ""), "description": pageDescription, "url": canonicalUrl, "provider": {"@id": `${siteUrl}/#business`}, "areaServed": {"@type": "City", "name": "Hermosillo"}});
+  if (serviceFaqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
+      "mainEntity": serviceFaqs.map(item => ({
+        "@type": "Question",
+        "name": item.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": item.answer
+        }
+      }))
+    });
+  }
 }
 
 const schemaData = {
