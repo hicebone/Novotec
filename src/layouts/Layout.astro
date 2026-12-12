@@ -1,5 +1,6 @@
 ---
 import SkipLink from '../components/SkipLink.astro';
+import Navidad from '../components/Navidad.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import '../styles/global.css';
 
@@ -116,6 +117,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
   </head>
   <body>
     <SkipLink />
+    <Navidad />
     <slot />
     <script is:inline>
       (function () {
