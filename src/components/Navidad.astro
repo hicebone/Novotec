@@ -46,6 +46,8 @@
   // Browsers may disallow speech without a user gesture.
   button.hidden=false;
   button.addEventListener('click',function(){if(speak()){button.hidden=true}});
+  // Best-effort automatic greeting; the accessible button remains available.
+  setTimeout(function(){if(!document.hidden)speak()},3500);
   setTimeout(function(){scene.remove()},12000);
   setTimeout(function(){button.remove()},25000);
 })();
