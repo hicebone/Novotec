@@ -1,0 +1,52 @@
+<div id="navidad-novotec" aria-hidden="true"><div class="nieve"></div><div class="trineo">🦌 🦌 🦌 🛷🎅🎁</div></div>
+<button id="navidad-sonido" type="button" hidden>Escuchar saludo navideño</button>
+<style>
+#navidad-novotec{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
+#navidad-novotec .nieve{position:absolute;inset:0}
+#navidad-novotec .copo{position:absolute;top:-25px;color:#fff;text-shadow:0 1px 3px #334155;font-size:var(--size);left:var(--left);animation:caer var(--duration) linear forwards;animation-delay:var(--delay)}
+#navidad-novotec .trineo{position:absolute;top:12%;right:-550px;white-space:nowrap;font-size:clamp(30px,5vw,60px);filter:drop-shadow(0 3px 4px #334155);animation:volar 8s linear 3s both}
+#navidad-sonido:not([hidden]){position:fixed;bottom:16px;right:16px;z-index:9999;border:2px solid #fff;border-radius:8px;background:#9b1c1c;color:white;font:600 15px system-ui;padding:12px;cursor:pointer}
+#navidad-sonido:focus-visible{outline:3px solid #ffda44;outline-offset:3px}
+@keyframes caer{to{transform:translate3d(35px,110vh,0);opacity:0}}
+@keyframes volar{from{transform:translateX(0) translateY(0)}to{transform:translateX(calc(-100vw - 1100px)) translateY(-25px)}}
+@media(prefers-reduced-motion:reduce){#navidad-novotec{display:none}}
+</style>
+<script is:inline>
+(function(){
+  var now=new Date();
+  // Only December 12-26, 2026, in Hermosillo time.
+  var day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Hermosillo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  var scene=document.getElementById('navidad-novotec');
+  var button=document.getElementById('navidad-sonido');
+  if(!scene||!button)return;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var already=false;
+  try{already=sessionStorage.getItem('novotec-navidad-2026')==='1'}catch(e){}
+  if(day<'2026-12-12'||day>'2026-12-26'||reduced||already){scene.remove();button.remove();return}
+  try{sessionStorage.setItem('novotec-navidad-2026','1')}catch(e){}
+  var snow=scene.querySelector('.nieve');
+  for(var i=0;i<35;i++){
+    var flake=document.createElement('span');
+    flake.className='copo';flake.textContent='❄';
+    flake.style.setProperty('--left',Math.random()*100+'%');
+    flake.style.setProperty('--size',(8+Math.random()*13)+'px');
+    flake.style.setProperty('--delay',(Math.random()*7)+'s');
+    flake.style.setProperty('--duration',(4+Math.random()*5)+'s');
+    snow.appendChild(flake);
+  }
+  var greeting='Jo, jo, jo. ¡Feliz Navidad! Novotec les desea una Feliz Navidad.';
+  function speak(){
+    if(!('speechSynthesis' in window))return false;
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(greeting);u.lang='es-MX';u.rate=.88;u.volume=.8;
+      window.speechSynthesis.speak(u);return true;
+    }catch(e){return false}
+  }
+  // Browsers may disallow speech without a user gesture.
+  button.hidden=false;
+  button.addEventListener('click',function(){if(speak()){button.hidden=true}});
+  setTimeout(function(){scene.remove()},12000);
+  setTimeout(function(){button.remove()},25000);
+})();
+</script>
