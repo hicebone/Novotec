@@ -184,7 +184,7 @@ export const localServices: LocalService[] = [
     slug: "eliminacion-de-virus",
     title: "Eliminación de virus y malware en Hermosillo",
     seoTitle: "Eliminación de virus en Hermosillo | Novotec",
-    description: "Eliminación de virus, malware, adware y secuestro de navegador en Windows en Hermosillo. Limpieza profunda cuidando tus archivos. Solicita revisión por WhatsApp.",
+    description: "¿Tu PC tiene virus, anuncios o ventanas emergentes? Eliminación de malware y virus en Hermosillo, con revisión de Windows y cuidado de tus archivos. Cotiza en Novotec.",
     leadSummary: "Desinfección controlada de computadoras Windows en Hermosillo: eliminamos adware, troyanos, extensiones maliciosas y software no deseado priorizando conservar tus archivos.",
     intro: "La publicidad invasiva, las redirecciones en Chrome o Edge y los programas instalados sin permiso ralentizan tu equipo y exponen tus cuentas. Analizamos qué tan comprometido está el sistema para desinfectarlo de raíz o recomendar respaldo si existe daño crítico.",
     symptoms: [
@@ -288,7 +288,7 @@ export const localServices: LocalService[] = [
     slug: "recuperacion-de-datos",
     title: "Recuperación de datos y archivos en Hermosillo",
     seoTitle: "Recuperación de datos en Hermosillo | Novotec",
-    description: "Recuperación de datos en Hermosillo para discos duros, SSD, memorias USB y tarjetas dañadas lógicamente. Evaluación honesta sin formatear tu medio. Cotiza hoy.",
+    description: "Recuperación de archivos borrados y datos de discos duros, SSD y memorias USB en Hermosillo. Evaluación cuidadosa sin formatear el medio original. Consulta a Novotec.",
     leadSummary: "Rescate lógico y respaldo cuidadoso de documentos, fotografías y bases de trabajo en Hermosillo cuando una unidad pide formatearse, desaparecieron carpetas o presenta fallas de lectura.",
     intro: "Cuando Windows pide formatear una memoria USB o un disco duro deja de abrir tus carpetas, cada escritura adicional reduce las posibilidades de rescate. Trabajamos bajo protocolo no destructivo para valorar recuperabilidad antes de avanzar.",
     symptoms: [
