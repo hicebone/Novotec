@@ -35,7 +35,8 @@ export const localServices: LocalService[] = [
       "Laptop que no enciende, no carga o tiene falso contacto en el conector",
       "Pantalla rota, con líneas, parpadeo o sin iluminación",
       "Bisagras sueltas, carcasa abriéndose al cerrar o teclado con fallas",
-      "Sobrecalentamiento, ventilador ruidoso y apagados repentinos"
+      "Sobrecalentamiento, ventilador ruidoso y apagados repentinos",
+      "Pantalla azul de Windows, reinicios inesperados o errores que aparecen después de unos minutos de uso"
     ],
     processSteps: [
       "Revisión externa del cargador, batería y señales de encendido sin desarme innecesario.",
@@ -56,6 +57,10 @@ export const localServices: LocalService[] = [
     areaNote: "Servicio de área en Hermosillo, Sonora, con atención presencial previa cita y contacto directo por WhatsApp o llamada.",
     ctaLabel: "Cotizar reparación de laptop por WhatsApp",
     faqs: [
+      {
+        question: "¿Por qué mi laptop muestra una pantalla azul y se reinicia sola?",
+        answer: "Puede deberse a controladores, memoria RAM, almacenamiento, temperatura u otros problemas de hardware o software. Si puedes, anota el código de detención y cuándo ocurre. Evita encenderla repetidamente si se calienta demasiado y respalda tus archivos si el equipo permanece estable. Revisamos los registros de Windows y los componentes antes de recomendar una reparación."
+      },
       {
         question: "¿Pueden reparar bisagras flojas o dañadas sin cambiar toda la laptop?",
         answer: "En muchos modelos es posible reforzar o restaurar los puntos de sujeción de las bisagras para evitar que la carcasa siga rompiéndose o dañe el cable de video."
