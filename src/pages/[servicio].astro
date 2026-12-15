@@ -49,7 +49,7 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         <p class="lead">{service.leadSummary}</p>
         <p>{service.intro}</p>
 
-        <div class="service-actions" aria-label="Contacto rápido para este servicio">
+        <div class="service-actions" role="group" aria-label="Contacto rápido para este servicio">
           <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
           <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
         </div>
@@ -103,7 +103,6 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
           <p>{service.areaNote} Revisamos primero tu caso y acordamos alcance y presupuesto antes de intervenir.</p>
           <div class="service-actions">
             <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
-            <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
           </div>
           <p>Horario de atención: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00.</p>
           <p><a href="/#contacto">Ir al formulario rápido de contacto</a></p>
