@@ -49,6 +49,12 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         <p class="lead">{service.leadSummary}</p>
         <p>{service.intro}</p>
 
+        <div class="service-actions" aria-label="Contacto rápido para este servicio">
+          <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
+          <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
+        </div>
+        <p>Cuéntanos la marca, el modelo y la falla de tu equipo. Te orientamos sobre el siguiente paso y acordamos el presupuesto antes de intervenir.</p>
+
         <section aria-labelledby="symptoms-title">
           <h2 id="symptoms-title">Problemas y síntomas frecuentes que atendemos</h2>
           <ul>
