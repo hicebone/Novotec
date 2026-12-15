@@ -178,25 +178,26 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
             });
             var sent = false;
             if (navigator.sendBeacon) {
-              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
             }
             if (!sent && window.fetch) {
-              fetch(STATS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+              fetch(STATS_ENDPOINT, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: payload, keepalive: true }).catch(function () {});
             }
           } catch (e) {}
         }
         function recordConversion(type, label, serviceSlug) {
+          var path = window.location.pathname || '/';
           try {
             var raw = localStorage.getItem(STORAGE_KEY);
             var data = raw ? JSON.parse(raw) : { whatsapp_click: 0, phone_click: 0, form_start: 0, form_submit: 0, diagnostic_tab_select: 0, byPath: {} };
             data[type] = (data[type] || 0) + 1;
-            var path = window.location.pathname || '/';
             data.byPath[path] = (data.byPath[path] || 0) + 1;
             data.updatedAt = new Date().toISOString();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             window.dispatchEvent(new CustomEvent('novotec:conversion', { detail: { type: type, path: path, service: serviceSlug || '', label: label || '' } }));
-            sendPrivateBeacon(type, path, serviceSlug);
           } catch (e) {}
+          // El envío al servidor no debe depender de localStorage.
+          sendPrivateBeacon(type, path, serviceSlug);
         }
         sendPrivateBeacon('page_view', window.location.pathname || '/', getServiceSlugFromElement(null));
         document.addEventListener('click', function (ev) {
@@ -236,7 +237,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
           }
         }, { passive: true });
         document.addEventListener('submit', function (ev) {
-          if (ev.target && ev.target.id === 'contactForm') {
+          if (ev.target && ev.target.id === 'contactForm' && !ev.target.querySelector('.has-error')) {
             recordConversion('form_submit', 'contactForm', getServiceSlugFromElement(ev.target));
           }
         });
