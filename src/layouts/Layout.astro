@@ -178,10 +178,10 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
             });
             var sent = false;
             if (navigator.sendBeacon) {
-              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+              sent = navigator.sendBeacon(STATS_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
             }
             if (!sent && window.fetch) {
-              fetch(STATS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+              fetch(STATS_ENDPOINT, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: payload, keepalive: true }).catch(function () {});
             }
           } catch (e) {}
         }
@@ -237,7 +237,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
           }
         }, { passive: true });
         document.addEventListener('submit', function (ev) {
-          if (ev.target && ev.target.id === 'contactForm') {
+          if (ev.target && ev.target.id === 'contactForm' && !ev.target.querySelector('.has-error')) {
             recordConversion('form_submit', 'contactForm', getServiceSlugFromElement(ev.target));
           }
         });
