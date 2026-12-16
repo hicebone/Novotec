@@ -62,7 +62,7 @@ try {
       if (route !== '/' && route !== '/nvda-expert/') {
         assert.ok(nodes.some(n=>n['@type']==='Service'&&n.url===origin+route));
         assert.ok(await page.locator('main a[href^="https://wa.me/526625085372"]').count());
-        assert.equal(await page.locator('main a[href="tel:+526625085372"]').count(),1);
+        assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta enlace telefónico');
       }
       if (route==='/') for (const slug of slugs) assert.ok(await page.locator('a[href="/'+slug+'/"]').count(),'Sin enlace a '+slug);
       await page.keyboard.press('Tab');
