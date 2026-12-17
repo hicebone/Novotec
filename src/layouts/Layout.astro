@@ -21,6 +21,8 @@ interface Props {
   preloadLcpImage?: string;
   pageType?: 'home' | 'nvda-expert' | 'not-found' | 'service';
   serviceFaqs?: ServiceFaqItem[];
+  serviceScope?: 'local' | 'remote-latam';
+  schemaServiceName?: string;
 }
 
 const {
@@ -28,13 +30,15 @@ const {
   description = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
   canonicalUrl = "https://novotec.mx/",
   ogImage = "/imagenes/opt/reparacion-optimizada.webp",
-  ogImageAlt = "Técnico especialista reparando una computadora en taller Novotec Hermosillo",
+  ogImageAlt = "Técnico especialista reparando una computadora en servicio técnico Novotec Hermosillo",
   ogImageWidth = "626",
   ogImageHeight = "418",
   noindex = false,
   preloadLcpImage,
   pageType = "home",
-  serviceFaqs = []
+  serviceFaqs = [],
+  serviceScope,
+  schemaServiceName
 } = Astro.props;
 
 const siteUrl = "https://novotec.mx";
@@ -113,6 +117,8 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
       pageTitle={title}
       pageDescription={description}
       serviceFaqs={serviceFaqs}
+      serviceScope={serviceScope}
+      schemaServiceName={schemaServiceName}
     />
   </head>
   <body>

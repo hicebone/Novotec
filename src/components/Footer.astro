@@ -16,13 +16,13 @@ const base = import.meta.env.BASE_URL.endsWith('/')
           <span class="footer-brand-name">Novotec Hermosillo</span>
         </div>
         <p class="footer-tagline">
-          Taller formal de soporte y reparación especializado en laptops, computadoras de escritorio, optimización contra lentitud, rescate de archivos y redes en Hermosillo, Sonora. Más de 25 años de oficio técnico comprobado.
+          Servicio técnico profesional de soporte y reparación en laptops, computadoras de escritorio, SSD, rescate de archivos, redes y accesibilidad NVDA desde Hermosillo, Sonora. Más de 25 años de experiencia comprobada.
         </p>
         <div class="footer-social" aria-label="Canales oficiales de contacto y redes">
           <a
             href="tel:+526625085372"
             class="social-btn"
-            aria-label="Llamar directamente al taller Novotec Hermosillo al +52 662 508 5372"
+            aria-label="Llamar desde pie de página a Novotec Hermosillo al +52 662 508 5372"
           >
             <Icon name="phone" size={18} />
           </a>
@@ -52,7 +52,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
         <ul class="footer-nav-list">
           <li><a href={`${base}#inicio`} class="footer-link">Inicio</a></li>
           <li><a href={`${base}#diagnostico`} class="footer-link footer-link--highlight">Mesa de Diagnóstico</a></li>
-          <li><a href={`${base}#servicios`} class="footer-link">Servicios de Taller</a></li>
+          <li><a href={`${base}#servicios`} class="footer-link">Servicios Técnicos</a></li>
           <li><a href={`${base}#proceso`} class="footer-link">Cómo Trabajamos</a></li>
           <li><a href={`${base}#experiencia`} class="footer-link">Trayectoria y Garantía</a></li>
           <li><a href={`${base}#certificaciones`} class="footer-link">Certificaciones</a></li>
@@ -63,19 +63,19 @@ const base = import.meta.env.BASE_URL.endsWith('/')
       </nav>
 
       <div class="footer-hours-col">
-        <h3 class="footer-heading">Horario y Taller</h3>
+        <h3 class="footer-heading">Horario y Cobertura</h3>
         <p class="footer-info-text">
           <strong>Ubicación:</strong> Hermosillo, Sonora, México
         </p>
         <p class="footer-info-text">
-          <strong>Lunes a Viernes:</strong> 9:00 am - 6:00 pm<br />
-          <strong>Sábados:</strong> 9:00 am - 2:00 pm
+          <strong>Lunes a Viernes:</strong> 9:00 am - 6:00 pm (MST)<br />
+          <strong>Sábados:</strong> 9:00 am - 2:00 pm (MST)
         </p>
         <p class="footer-info-text">
-          <strong>Teléfono oficial:</strong> <a href="tel:+526625085372" class="footer-link footer-link--inline">+52 662 508 5372</a>
+          <strong>Teléfono oficial:</strong> <a href="tel:+526625085372" class="footer-link footer-link--inline" aria-label="Llamar desde pie de página al teléfono oficial +52 662 508 5372">+52 662 508 5372</a>
         </p>
         <p class="footer-info-text">
-          <strong>Software a medida:</strong> <a href="https://wa.me/526861239845" class="footer-link footer-link--inline" target="_blank" rel="noopener noreferrer">+52 686 123 9845</a>
+          <strong>Software a medida:</strong> <a href="https://wa.me/526861239845?text=Hola%20Novotec%2C%20me%20interesa%20cotizar%20desarrollo%20de%20software%20a%20la%20medida." class="footer-link footer-link--inline" target="_blank" rel="noopener noreferrer" aria-label="Cotizar software a medida por WhatsApp al +52 686 123 9845 (abre en nueva pestaña)">+52 686 123 9845</a>
         </p>
         <p class="footer-info-text">
           <strong>Certificación internacional:</strong> <a href={`${base}nvda-expert/`} class="footer-link footer-link--inline">NVDA Certified Expert 2025 (n.º 00917)</a>
@@ -206,7 +206,10 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   }
 
   .footer-link--inline {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0.2rem 0;
     color: #ffffff;
     font-family: var(--font-mono);
     font-weight: var(--font-weight-bold);

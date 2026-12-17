@@ -15,9 +15,12 @@ interface Props {
   service: LocalService;
 }
 
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 const { service } = Astro.props;
 const canonicalUrl = 'https://novotec.mx/' + service.slug + '/';
-const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, quisiera información y cotización sobre: ' + service.title);
+const whatsApp = 'https://wa.me/526625085372?text=' + encodeURIComponent(service.whatsappMessage);
 const priorityRelated = service.relatedSlugs
   .map(slug => localServices.find(item => item.slug === slug))
   .filter((item): item is LocalService => Boolean(item));
@@ -25,6 +28,9 @@ const otherServices = localServices.filter(
   item => item.slug !== service.slug && !service.relatedSlugs.includes(item.slug)
 );
 const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
+const quoteHeading = service.serviceScope === 'remote-latam'
+  ? 'Solicita soporte técnico remoto en Hermosillo, México o Latinoamérica'
+  : 'Solicita diagnóstico o servicio en Hermosillo y Sonora';
 ---
 <Layout
   title={pageSeoTitle}
@@ -32,6 +38,8 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
   canonicalUrl={canonicalUrl}
   pageType="service"
   serviceFaqs={service.faqs}
+  serviceScope={service.serviceScope}
+  schemaServiceName={service.schemaServiceName}
 >
   <Header />
   <main id="contenido-principal" tabindex="-1">
@@ -49,11 +57,35 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         <p class="lead">{service.leadSummary}</p>
         <p>{service.intro}</p>
 
-        <div class="service-actions" role="group" aria-label="Contacto rápido para este servicio">
-          <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
-          <a class="btn btn-primary" href="tel:+526625085372">Llamar al 662 508 5372</a>
+        <div class="service-actions" role="group" aria-label={`Contacto rápido desde encabezado para ${service.navLabel}`}>
+          <a
+            class="btn btn-whatsapp"
+            href={whatsApp}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Cotizar ${service.navLabel} por WhatsApp desde encabezado (+52 662 508 5372, abre en nueva pestaña)`}
+          >
+            {service.ctaLabel}
+          </a>
+          <a
+            class="btn btn-primary"
+            href="tel:+526625085372"
+            aria-label={`Llamar para ${service.navLabel} al +52 662 508 5372`}
+          >
+            Llamar al 662 508 5372
+          </a>
         </div>
         <p>Cuéntanos la marca, el modelo y la falla de tu equipo. Te orientamos sobre el siguiente paso y acordamos el presupuesto antes de intervenir.</p>
+
+        {service.intentSection && (
+          <section class="service-intent" aria-labelledby="intent-title">
+            <h2 id="intent-title">{service.intentSection.heading}</h2>
+            <p>{service.intentSection.summary}</p>
+            <ul>
+              {service.intentSection.bullets.map(bullet => <li>{bullet}</li>)}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="symptoms-title">
           <h2 id="symptoms-title">Problemas y síntomas frecuentes que atendemos</h2>
@@ -99,12 +131,40 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         </section>
 
         <section aria-labelledby="quote-title" class="service-cta-box">
-          <h2 id="quote-title">Solicita diagnóstico o cotización en Hermosillo</h2>
+          <h2 id="quote-title">{quoteHeading}</h2>
           <p>{service.areaNote} Revisamos primero tu caso y acordamos alcance y presupuesto antes de intervenir.</p>
-          <div class="service-actions">
-            <a class="btn btn-whatsapp" href={whatsApp}>{service.ctaLabel}</a>
+          <div class="service-actions" role="group" aria-label={`Acciones de cierre para ${service.navLabel}`}>
+            <a
+              class="btn btn-whatsapp"
+              href={whatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Solicitar ${service.navLabel} por WhatsApp al cierre de página (+52 662 508 5372, abre en nueva pestaña)`}
+            >
+              {service.ctaLabel}
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="tel:+526625085372"
+              aria-label={`Llamar ahora sobre ${service.navLabel} al +52 662 508 5372`}
+            >
+              Llamar al 662 508 5372
+            </a>
           </div>
-          <p>Horario de atención: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00.</p>
+          {service.crossLinks && service.crossLinks.length > 0 && (
+            <nav class="service-cross-links" aria-label="Opciones relacionadas para este caso">
+              <ul>
+                {service.crossLinks.map(cl => (
+                  <li>
+                    <a href={`${base}${cl.slug}/`} aria-label={cl.ariaLabel}>
+                      {cl.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <p>Horario de atención: lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 14:00 (hora de Hermosillo, Sonora, MST / UTC-7).</p>
           <p><a href="/#contacto">Ir al formulario rápido de contacto</a></p>
           <p><a href="/#diagnostico">Consultar la Mesa de Diagnóstico de síntomas</a></p>
         </section>
@@ -112,7 +172,7 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
         <nav aria-labelledby="related-title" class="related-nav">
           <h2 id="related-title">Servicios relacionados que te pueden ayudar</h2>
           <ul>
-            {priorityRelated.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
+            {priorityRelated.map(item => <li><a href={'/' + item.slug + '/'}>{item.navLabel}</a></li>)}
             {service.relatedSlugs.includes('nvda-expert') && (
               <li><a href="/nvda-expert/">Especialización y certificación NVDA Expert 2025</a></li>
             )}
@@ -121,7 +181,7 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
             <>
               <h3>Otros servicios de Novotec</h3>
               <ul>
-                {otherServices.map(item => <li><a href={'/' + item.slug + '/'}>{item.title.replace(/\s+en Hermosillo.*$/i, '')}</a></li>)}
+                {otherServices.map(item => <li><a href={'/' + item.slug + '/'}>{item.navLabel}</a></li>)}
               </ul>
             </>
           )}
@@ -149,6 +209,10 @@ const pageSeoTitle = service.seoTitle ?? (service.title + ' | Novotec');
   .service-faq-item h3 { margin-top: 0; }
   .service-faq-item p { margin-bottom: 0; }
   .service-cta-box { margin-block: 2rem; padding: 1.25rem; border-radius: 12px; border: 1px solid var(--color-primary-border, #bfdbfe); background: var(--color-primary-light, #eff6ff); }
+  .service-intent { margin-block: 1.5rem 2rem; padding: 1.15rem 1.25rem; border-left: 4px solid var(--color-primary, #0b5fff); border-radius: 8px; background: var(--color-surface-alt, #f8fafc); }
+  .service-intent h2 { margin-top: 0; }
+  .service-cross-links { margin-block: 0.75rem 1rem; }
+  .service-cross-links ul { margin: 0; }
   .service-content a:not(.btn) { text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
   .service-content nav a:not(.btn), .service-content p > a:not(.btn):only-child { display: inline-flex; align-items: center; min-height: 24px; padding-block: 0.15rem; }
   .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; }

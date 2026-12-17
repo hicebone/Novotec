@@ -59,10 +59,41 @@ try {
       assert.equal(await page.locator('main#contenido-principal').count(),1);
       const structured=await page.locator('script[type="application/ld+json"]').allTextContents();
       const nodes=structured.flatMap(s=>JSON.parse(s)['@graph']||[]);
+      if (route === '/') {
+        const businessNode = nodes.find(n => Array.isArray(n['@type']) ? n['@type'].includes('LocalBusiness') : n['@type'] === 'LocalBusiness');
+        assert.ok(businessNode, 'Falta nodo LocalBusiness en /');
+        const areas = Array.isArray(businessNode.areaServed) ? businessNode.areaServed : [businessNode.areaServed];
+        const areaNames = areas.filter(Boolean).map(a => a.name);
+        assert.ok(areaNames.includes('Hermosillo') && areaNames.includes('Sonora'), 'LocalBusiness.areaServed incompleto');
+        assert.ok(!areaNames.includes('México') && !areaNames.includes('América Latina'), 'LocalBusiness.areaServed no debe declarar cobertura nacional/LATAM');
+        assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta enlace telefónico en Hero /');
+        for (const diagSlug of ['optimizacion-de-computadoras', 'reparacion-de-laptops', 'eliminacion-de-virus', 'recuperacion-de-datos']) {
+          assert.ok(await page.locator(`#diagnostico .workbench-panel a[href="/${diagSlug}/"]`).count() >= 1, 'Falta enlace interno en Mesa de Diagnóstico hacia ' + diagSlug);
+        }
+        assert.ok(await page.locator('#panel-software a[href^="https://wa.me/526861239845"]').count() === 1, 'Canal aislado 526861239845 alterado en panel software');
+      }
       if (route !== '/' && route !== '/nvda-expert/') {
-        assert.ok(nodes.some(n=>n['@type']==='Service'&&n.url===origin+route));
-        assert.ok(await page.locator('main a[href^="https://wa.me/526625085372"]').count());
+        const svcNode = nodes.find(n=>n['@type']==='Service'&&n.url===origin+route);
+        assert.ok(svcNode, 'Falta nodo Service para ' + route);
+        const svcAreas = (Array.isArray(svcNode.areaServed) ? svcNode.areaServed : [svcNode.areaServed]).filter(Boolean).map(a => a.name);
+        if (route === '/soporte-tecnico-remoto/') {
+          assert.ok(svcAreas.includes('México') && svcAreas.includes('América Latina'), 'Falta cobertura LATAM en remoto');
+        } else {
+          assert.ok(svcAreas.includes('Hermosillo') && svcAreas.includes('Sonora'), 'Falta cobertura Hermosillo/Sonora en ruta local: ' + route);
+          assert.ok(!svcAreas.includes('México') && !svcAreas.includes('América Latina'), 'Ruta local no debe incluir LATAM: ' + route);
+        }
+        assert.ok(await page.locator('main a[href^="https://wa.me/526625085372"]').count() >= 1);
         assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta enlace telefónico');
+      }
+      if (route === '/nvda-expert/') {
+        const nvdaSvc = nodes.find(n => n['@type'] === 'Service' && n.url === origin + route);
+        assert.ok(nvdaSvc, 'Falta nodo Service en /nvda-expert/');
+        const nvdaAreas = (Array.isArray(nvdaSvc.areaServed) ? nvdaSvc.areaServed : [nvdaSvc.areaServed]).filter(Boolean).map(a => a.name);
+        assert.ok(nvdaAreas.includes('Hermosillo') && nvdaAreas.includes('México') && nvdaAreas.includes('América Latina'), 'areaServed incompleto en /nvda-expert/');
+        const nvdaFaq = nodes.find(n => n['@type'] === 'FAQPage');
+        assert.ok(nvdaFaq && Array.isArray(nvdaFaq.mainEntity) && nvdaFaq.mainEntity.length === 4, 'Falta FAQPage con 4 preguntas en /nvda-expert/');
+        assert.ok(await page.locator('main a[href^="https://wa.me/526625085372"]').count() >= 1, 'Falta WhatsApp en /nvda-expert/');
+        assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta tel: en /nvda-expert/');
       }
       if (route==='/') for (const slug of slugs) assert.ok(await page.locator('a[href="/'+slug+'/"]').count(),'Sin enlace a '+slug);
       await page.keyboard.press('Tab');

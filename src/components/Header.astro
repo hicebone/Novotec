@@ -55,12 +55,12 @@ const isHomePage = pathname === base || pathname === '/';
         <li><a class="nav-link" href={`${base}#faq`}>Preguntas</a></li>
         <li><a class="nav-link nav-link--contact" href={`${base}#contacto`}>Contacto</a></li>
 
-        <!-- Accesos Directos de Taller en Cabecera -->
+        <!-- Accesos Directos en Cabecera -->
         <li class="nav-item-actions">
           <a
             class="header-phone-btn"
             href="tel:+526625085372"
-            aria-label="Llamar directamente al taller Novotec al +52 662 508 5372"
+            aria-label="Llamar directamente desde cabecera a Novotec al +52 662 508 5372"
           >
             <Icon name="phone" size={17} />
             <span class="phone-number">662 508 5372</span>
@@ -68,7 +68,7 @@ const isHomePage = pathname === base || pathname === '/';
 
           <a
             class="btn btn-whatsapp header-cta"
-            href="https://wa.me/526625085372?text=Hola%20Novotec%2C%20quisiera%20cotizar%20un%20servicio%20técnico%20para%20mi%20computadora."
+            href="https://wa.me/526625085372?text=Hola%20Novotec%2C%20quisiera%20cotizar%20un%20servicio%20t%C3%A9cnico%20para%20mi%20computadora."
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp: Contactar a Novotec al +52 662 508 5372 (abre en nueva pestaña)"
@@ -175,6 +175,13 @@ const isHomePage = pathname === base || pathname === '/';
 
   .nav-link--highlight {
     color: #38bdf8;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .nav-link--active {
+    color: #ffffff;
+    background-color: rgba(56, 189, 248, 0.16);
+    border-bottom: 2px solid #38bdf8;
     font-weight: var(--font-weight-semibold);
   }
 
