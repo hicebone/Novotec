@@ -1,4 +1,4 @@
-# Build and cache
+﻿# Build and cache
 dist/
 dist - copia/
 .astro/
@@ -23,3 +23,8 @@ INFORMES_GENTLE_AI/
 # OS files
 .DS_Store
 Thumbs.db
+
+# CI security audit & vite cache
+audit-full.json
+audit-production.json
+.vite/
