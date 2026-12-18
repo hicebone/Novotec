@@ -100,9 +100,8 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Favicons -->
-    <link rel="icon" type="image/svg+xml" href={resolveAsset("/favicon.svg")} />
-    <link rel="icon" type="image/png" href={resolveAsset("/imagenes/logo.png")} />
-    <link rel="apple-touch-icon" href={resolveAsset("/imagenes/logo-optimized.png")} />
+    <link rel="icon" type="image/png" sizes="192x192" href={resolveAsset("/imagenes/novotec-icono-2026.png")} />
+    <link rel="apple-touch-icon" href={resolveAsset("/imagenes/novotec-icono-2026.png")} />
 
     <!-- Preload opcional del recurso LCP principal -->
     {preloadLcpImage && (

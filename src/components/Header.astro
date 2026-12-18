@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const logoSrc = `${base}imagenes/logo-optimized.png`;
+const logoSrc = `${base}imagenes/novotec-logo-oscuro-2026.png`;
 const pathname = Astro.url.pathname;
 const isNvdaPage = pathname.includes('nvda-expert');
 const isHomePage = pathname === base || pathname === '/';
@@ -18,8 +18,8 @@ const isHomePage = pathname === base || pathname === '/';
         src={logoSrc}
         alt=""
         class="brand-logo"
-        width="160"
-        height="69"
+        width="720"
+        height="145"
         loading="eager"
         decoding="async"
         aria-hidden="true"
@@ -105,17 +105,19 @@ const isHomePage = pathname === base || pathname === '/';
 
   .brand-link {
     display: flex;
-    align-items: center;
-    gap: 0.85rem;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 0.25rem;
     text-decoration: none;
     border-radius: var(--radius-xs);
   }
 
   .brand-logo {
     display: block;
-    width: auto;
-    height: 44px;
-    max-width: 150px;
+    width: 175px;
+    height: auto;
+    max-width: 100%;
     object-fit: contain;
   }
 
@@ -126,12 +128,15 @@ const isHomePage = pathname === base || pathname === '/';
   }
 
   .brand-title {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: var(--font-weight-bold);
-    color: #ffffff;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .brand-subtitle {
@@ -311,12 +316,8 @@ const isHomePage = pathname === base || pathname === '/';
 
   @media (max-width: 480px) {
     .brand-logo {
-      height: 34px;
-      max-width: 95px;
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
+      width: 145px;
+      height: auto;
     }
 
     .brand-subtitle {
