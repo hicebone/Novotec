@@ -1,32 +1,6 @@
 ---
 import Icon from './Icon.astro';
-
-const faqs = [
-  {
-    q: "¿Cuánto tiempo tarda la reparación de una computadora o laptop?",
-    a: "El tiempo promedio de diagnóstico inicial es de 24 a 48 horas. Mantenimientos preventivos, limpiezas internas, formateos o cambio de disco duro a unidad de estado sólido (SSD) frecuentemente quedan listos en 24 a 48 horas una vez autorizado el presupuesto."
-  },
-  {
-    q: "¿Se pierden mis archivos o fotos al reparar o formatear?",
-    a: "No. En Novotec realizamos un respaldo preventivo estricto de tus documentos, fotos y datos personales antes de realizar cualquier intervención en el sistema operativo o almacenamiento. Cuidamos tu privacidad y la integridad de tu información."
-  },
-  {
-    q: "¿Qué puedo hacer si mi computadora o laptop está muy lenta (parece caracol)?",
-    a: "En la gran mayoría de los casos no es necesario comprar un equipo nuevo: una actualización a disco de estado sólido (SSD) de alta velocidad, ampliación de memoria RAM y una limpieza profunda del inicio de Windows multiplican la rapidez de tu equipo con una inversión mucho menor."
-  },
-  {
-    q: "¿Qué tipos y marcas de computadoras atienden en Hermosillo?",
-    a: "Atendemos laptops y computadoras de escritorio de todas las marcas del mercado: HP, Dell, Lenovo, ASUS, Acer, Apple Mac, así como computadoras armadas para oficina, diseño y computadoras gamer."
-  },
-  {
-    q: "¿En qué situaciones aplica el soporte técnico remoto?",
-    a: "El soporte remoto es una excelente alternativa para solucionar problemas de software, eliminación de publicidad molesta, configuración de impresoras, errores de programas o asesoría rápida sin que tengas que trasladar físicamente tu equipo."
-  },
-  {
-    q: "¿Ofrecen garantía en las reparaciones?",
-    a: "Sí. Todos los trabajos efectuados y las refacciones instaladas cuentan con garantía por escrito en taller para tu entera tranquilidad y respaldo."
-  }
-];
+import { homeFaqs } from '../data/homeFaqs';
 ---
 
 <section id="faq" class="section faq-section">
@@ -37,15 +11,15 @@ const faqs = [
         <span>Preguntas Frecuentes</span>
       </span>
       <h2 id="faq-title" class="section-title">
-        Dudas habituales sobre nuestro taller y servicio
+        Dudas habituales sobre nuestro servicio y cobertura
       </h2>
       <p class="section-description">
-        Respuestas directas sobre tiempos de entrega, respaldo de información y garantías para tu computadora en Hermosillo.
+        Respuestas directas sobre atención a domicilio o con cita en Hermosillo, soporte remoto, respaldo de archivos y garantías.
       </p>
     </div>
 
     <div class="faq-list">
-      {faqs.map((item, idx) => (
+      {homeFaqs.map((item, idx) => (
         <details class="faq-item" open={idx === 0}>
           <summary class="faq-summary">
             <span class="faq-question">{item.q}</span>

@@ -18,11 +18,11 @@ const services = [
     icon: "laptop",
     title: "Reparación de Laptops en Hermosillo",
     image: "/imagenes/opt/reparacion-optimizada.webp",
-    alt: "Técnico especialista diagnosticando y reparando una laptop en taller Hermosillo",
+    alt: "Técnico especialista diagnosticando y reparando una laptop en servicio técnico Novotec Hermosillo",
     description: "Diagnóstico preciso para laptops que no encienden, pantallas rotas o negras, cambio de bisagras, teclado, batería, limpieza interna y cambio de pasta térmica en todas las marcas.",
     badge: "Servicio Frecuente",
     time: "24 a 48h",
-    inclusions: ["Diagnóstico inicial en taller", "Presupuesto cerrado sin sorpresas", "Garantía por escrito"],
+    inclusions: ["Diagnóstico inicial por componente", "Presupuesto cerrado sin sorpresas", "Garantía por escrito"],
     phone: "526625085372",
     waMsg: "Hola Novotec, quisiera cotizar la reparación de una laptop en Hermosillo."
   },
@@ -94,15 +94,15 @@ const services = [
   {
     id: "remoto",
     icon: "laptop",
-    title: "Soporte Técnico Remoto Asistido",
+    title: "Soporte Técnico Remoto en Español (México y LATAM)",
     image: "/imagenes/opt/redes-optimizada.webp",
     alt: "Atención y soporte técnico remoto por internet para laptops y computadoras",
-    description: "Atención rápida a distancia cuando el problema sea de configuración o software y no requiera traslado físico del equipo, ahorrándote tiempo y desplazamientos.",
-    badge: "Atención Ágil",
+    description: "Atención rápida a distancia en español para México y Latinoamérica cuando el problema sea de Windows, impresoras, paquetería o lector NVDA mediante sesión supervisada.",
+    badge: "México y LATAM",
     time: "Mismo día",
-    inclusions: ["Conexión segura y supervisada", "Configuración de impresoras/software", "Sin salir de casa u oficina"],
+    inclusions: ["Conexión segura y supervisada", "Soporte Windows, impresoras y NVDA", "Horario MST (Hermosillo)"],
     phone: "526625085372",
-    waMsg: "Hola Novotec, quisiera solicitar soporte técnico remoto para un problema de configuración en mi equipo."
+    waMsg: "Hola Novotec, necesito soporte técnico remoto en español (Windows / impresora / NVDA). ¿Cómo agendamos sesión supervisada?"
   },
   {
     id: "redes",
@@ -138,13 +138,13 @@ const services = [
     <div class="section-header">
       <span class="section-kicker">
         <Icon name="award" size={16} />
-        <span>Servicios Profesionales de Taller</span>
+        <span>Servicios Profesionales de Cómputo</span>
       </span>
       <h2 id="servicios-title" class="section-title">
         Soluciones técnicas comprobadas para computadoras y laptops en Hermosillo
       </h2>
       <p class="section-description">
-        Cada equipo es inspeccionado con rigor en nuestro taller, informándote con honestidad el diagnóstico y costo exacto antes de realizar cualquier intervención.
+        Cada equipo es inspeccionado con rigor técnico, informándote con honestidad el diagnóstico y costo exacto antes de realizar cualquier intervención.
       </p>
     </div>
 
@@ -191,7 +191,7 @@ const services = [
 
             <div class="sheet-actions">
               {localServices.filter(service => service.id === item.id).map(service => (
-                <a href={`${base}${service.slug}/`} class="service-detail-link">Más información: {service.title}</a>
+                <a href={`${base}${service.slug}/`} class="service-detail-link">Más información: {service.navLabel}</a>
               ))}
               <a
                 href={`https://wa.me/${item.phone}?text=${encodeURIComponent(item.waMsg)}`}
@@ -212,7 +212,7 @@ const services = [
 </section>
 
 <style>
-  .service-detail-link { display: block; margin-bottom: 0.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  .service-detail-link { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.25rem; margin-bottom: 0.5rem; text-decoration: underline; text-underline-offset: 0.2em; }
   .services-section {
     background-color: var(--color-bg);
   }

@@ -13,7 +13,7 @@ import Icon from './Icon.astro';
         Hablemos de tu equipo en Hermosillo
       </h2>
       <p class="section-description">
-        Completa el formulario y se abrirá WhatsApp con tu reporte estructurado listo para enviarnos. O contáctanos por llamada directa a taller.
+        Completa el formulario y se abrirá WhatsApp con tu reporte estructurado listo para enviarnos. O contáctanos por llamada directa.
       </p>
     </div>
 
@@ -30,7 +30,7 @@ import Icon from './Icon.astro';
             <a
               href="tel:+526625085372"
               class="info-link"
-              aria-label="Llamar al taller Novotec al +52 662 508 5372"
+              aria-label="Llamar directamente a Novotec al +52 662 508 5372"
             >
               +52 662 508 5372
             </a>
@@ -80,7 +80,7 @@ import Icon from './Icon.astro';
             <Icon name="clock" size={26} />
           </div>
           <div>
-            <h3 class="info-title">Horario de Taller</h3>
+            <h3 class="info-title">Horario de Atención (Hora Hermosillo, MST / UTC-7)</h3>
             <p class="info-desc">Lunes a Viernes: 9:00 am - 6:00 pm<br />Sábados: 9:00 am - 2:00 pm</p>
           </div>
         </article>
@@ -171,6 +171,7 @@ import Icon from './Icon.astro';
                 <option value="Instalación de Windows y software">Instalación de Windows y software</option>
                 <option value="Recuperación de datos y archivos">Recuperación de datos y archivos</option>
                 <option value="Soporte técnico remoto">Soporte técnico remoto</option>
+                <option value="Soporte y capacitación NVDA">Soporte y capacitación NVDA (remoto o local)</option>
                 <option value="Redes, WiFi y conectividad">Redes, WiFi y conectividad</option>
                 <option value="Software a tu medida">Software a tu medida</option>
                 <option value="Otro servicio de cómputo">Otro servicio de cómputo</option>
@@ -634,26 +635,19 @@ import Icon from './Icon.astro';
       waFallbackLink.href = waUrl;
       waFallbackLink.target = '_blank';
       waFallbackLink.rel = 'noopener noreferrer';
+      waFallbackLink.setAttribute('aria-label', 'Abrir WhatsApp manualmente con tu cotización (abre en nueva pestaña)');
       waFallbackLink.style.color = '#0b5fff';
       waFallbackLink.style.textDecoration = 'underline';
       waFallbackLink.style.fontWeight = 'bold';
-      waFallbackLink.textContent = 'haz clic aquí para abrir WhatsApp';
+      waFallbackLink.textContent = 'abrir WhatsApp manualmente (abre en nueva pestaña)';
       fallbackSpan.appendChild(waFallbackLink);
       fallbackSpan.appendChild(document.createTextNode('.'));
       statusEl.appendChild(fallbackSpan);
 
-      // Intentar abrir WhatsApp
-      let opened = false;
+      // Abrir WhatsApp en nueva pestaña sin sacar de foco la confirmación accesible
       try {
-        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
-        if (popup && !popup.closed) {
-          opened = true;
-        }
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
       } catch (err) {
-        opened = false;
-      }
-
-      if (!opened) {
         window.location.href = waUrl;
       }
 

@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import NvdaBadge from '../components/NvdaBadge.astro';
 import Icon from '../components/Icon.astro';
+import { nvdaFaqs } from '../data/nvdaFaqs';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -11,17 +12,21 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 
 const pdfHref = `${base}certificados/certificado-nvda-expert-gerardo-hiram-novoa-blanco-00917.pdf`;
 const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
+const whatsappUrl = "https://wa.me/526625085372?text=Hola%20Novotec%2C%20me%20interesa%20recibir%20soporte%20o%20capacitaci%C3%B3n%20en%20NVDA.%20%C2%BFMe%20pueden%20orientar%3F";
 ---
 
 <Layout
-  title="Soporte y Capacitación NVDA en México | Experto Certificado Novotec"
-  description="Soporte técnico NVDA en español, instalación, configuración y capacitación para personas ciegas. Experto certificado por NV Access en México. Atención remota."
+  title="Soporte y Capacitación NVDA en México y LATAM | Novotec"
+  description="Soporte y capacitación en NVDA en español con experto certificado 2025 (n.º 00917) y 25+ años de experiencia. Presencial en Hermosillo y remoto México/LATAM."
   canonicalUrl="https://novotec.mx/nvda-expert/"
   ogImage="/imagenes/opt/reparacion-optimizada.webp"
-  ogImageAlt="Novotec Hermosillo - Especialista certificado NVDA Certified Expert 2025 en México"
+  ogImageAlt="Novotec Hermosillo - Especialista certificado NVDA Certified Expert 2025 en México y Latinoamérica"
   ogImageWidth="626"
   ogImageHeight="418"
   pageType="nvda-expert"
+  serviceScope="remote-latam"
+  schemaServiceName="Soporte y capacitación NVDA en español"
+  serviceFaqs={nvdaFaqs}
 >
   <Header />
 
@@ -39,11 +44,30 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
         <div class="nvda-hero-header">
           <span class="hero-kicker">Acreditación Internacional · Certificado n.º 00917</span>
           <h1 id="nvda-hero-title" class="nvda-hero-title">
-            Experto certificado NVDA en México
+            Soporte y capacitación NVDA en español (Experto certificado n.º 00917)
           </h1>
           <p class="nvda-hero-lead">
-            <strong>Gerardo Hiram Novoa Blanco</strong>, especialista técnico de <strong>Novotec</strong> en Hermosillo, Sonora, cuenta con la certificación internacional <strong>NVDA Certified Expert 2025</strong> otorgada por <strong>NV Access</strong> (Australia), respaldada por más de 25 años de trayectoria profesional en informática y experiencia real cotidiana como persona ciega usuaria de lectores de pantalla.
+            Asesoría técnica especializada en el lector de pantalla NVDA en español, impartida por <strong>Gerardo Hiram Novoa Blanco</strong>: usuario ciego, más de 25 años de experiencia técnica en cómputo y certificación oficial <strong>NVDA Certified Expert 2025 (n.º 00917)</strong> otorgada por <strong>NV Access</strong>. Atención presencial con cita en Hermosillo y atención remota en México y Latinoamérica.
           </p>
+          <div class="nvda-hero-actions" role="group" aria-label="Contacto directo desde portada NVDA">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-whatsapp"
+              aria-label="Solicitar soporte o capacitación NVDA por WhatsApp desde portada (+52 662 508 5372, abre en nueva pestaña)"
+            >
+              <Icon name="whatsapp" size={20} />
+              <span>Solicitar asesoría NVDA por WhatsApp</span>
+            </a>
+            <a
+              href="tel:+526625085372"
+              class="btn btn-outline-light"
+              aria-label="Llamar desde portada para soporte o capacitación NVDA al +52 662 508 5372"
+            >
+              Llamar al 662 508 5372
+            </a>
+          </div>
         </div>
 
         <div class="nvda-hero-badge">
@@ -132,6 +156,23 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
       </div>
     </section>
 
+    <section class="section" aria-labelledby="capacitacion-nvda-title">
+      <div class="container nvda-intent-box">
+        <span class="section-kicker">Línea 2 · Capacitación y Soporte Remoto en Español</span>
+        <h2 id="capacitacion-nvda-title" class="section-title nvda-left-title">
+          Necesito aprender o configurar NVDA: soporte técnico y capacitación en español
+        </h2>
+        <p class="nvda-intent-lead">
+          Ofrecemos acompañamiento práctico paso a paso para personas ciegas o con baja visión, familiares, escuelas y equipos de trabajo: instalación limpia de NVDA, configuración de voces SAPI5, complementos útiles, lectura de tablas/PDF, manejo de Windows y Office con teclado y sesiones asistidas mediante NVDA Remote. Atención presencial con cita en Hermosillo y atención remota en México y Latinoamérica.
+        </p>
+        <ul class="status-list">
+          <li><strong>Inicio desde cero o transición guiada:</strong> adaptación de ritmo real sin tecnicismos innecesarios y con comandos claros de teclado.</li>
+          <li><strong>Productividad en Windows y Office:</strong> manejo de Word, Excel, navegador web, correo electrónico y formularios accesibles.</li>
+          <li><strong>Soporte técnico NVDA Remote:</strong> diagnóstico de voces SAPI, bloqueos de foco, complementos y actualizaciones mediante sesión única supervisada (MST / UTC-7).</li>
+        </ul>
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="servicios-nvda-title">
       <div class="container">
         <div class="section-header">
@@ -140,7 +181,7 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
             Servicios especializados en NVDA e iniciativas en desarrollo
           </h2>
           <p class="section-description">
-            Atención presencial en Hermosillo y Sonora, y atención remota en español para México, Latinoamérica y usuarios internacionales. Distinguimos claramente los servicios disponibles hoy de los proyectos que continúan en desarrollo.
+            Atención presencial con cita en Hermosillo y Sonora, y atención remota en español para México y Latinoamérica. Distinguimos claramente los servicios disponibles hoy —incluyendo pruebas funcionales de accesibilidad con NVDA real— de los proyectos que continúan en desarrollo.
           </p>
         </div>
 
@@ -179,6 +220,25 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
               Nota de transparencia: Novotec y Gerardo Hiram Novoa Blanco no declaran certificaciones WCAG, IAAP ni acreditaciones externas distintas a <strong>NVDA Certified Expert 2025</strong>.
             </p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="nvda-faq" class="section section--alt nvda-faq-section" aria-labelledby="nvda-faq-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Dudas Frecuentes</span>
+          <h2 id="nvda-faq-title" class="section-title">
+            Preguntas frecuentes sobre soporte y capacitación NVDA
+          </h2>
+        </div>
+        <div class="nvda-faq-list">
+          {nvdaFaqs.map((faq) => (
+            <article class="card nvda-faq-item">
+              <h3 class="nvda-faq-question">{faq.question}</h3>
+              <p class="nvda-faq-answer">{faq.answer}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -229,19 +289,26 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
           </p>
           <ul class="nvda-contact-list">
             <li><strong>Teléfono:</strong> <a href="tel:+526625085372" class="inline-link">+52 662 508 5372</a></li>
-            <li><strong>Ubicación:</strong> Hermosillo, Sonora, México (atención local y soporte remoto internacional en español)</li>
-            <li><strong>Horario:</strong> Lunes a Viernes de 9:00 a 18:00 h · Sábados de 9:00 a 14:00 h</li>
+            <li><strong>Ubicación y cobertura:</strong> Hermosillo, Sonora, México (presencial con cita en Hermosillo y soporte remoto en español para México y Latinoamérica)</li>
+            <li><strong>Horario:</strong> Lunes a Viernes de 9:00 a 18:00 h · Sábados de 9:00 a 14:00 h (hora de Hermosillo, Sonora, MST / UTC-7)</li>
           </ul>
-          <div class="nvda-contact-actions">
+          <div class="nvda-contact-actions" role="group" aria-label="Acciones de cierre para soporte NVDA">
             <a
-              href="https://wa.me/526625085372"
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-whatsapp"
-              aria-label="Contactar por WhatsApp a Novotec y Gerardo Hiram Novoa Blanco (abre en nueva pestaña)"
+              aria-label="Solicitar soporte o capacitación NVDA por WhatsApp al cierre (+52 662 508 5372, abre en nueva pestaña)"
             >
               <Icon name="whatsapp" size={20} />
-              <span>Escribir por WhatsApp</span>
+              <span>Solicitar soporte NVDA por WhatsApp</span>
+            </a>
+            <a
+              href="tel:+526625085372"
+              class="btn btn-secondary"
+              aria-label="Llamar al cierre para soporte o capacitación NVDA al +52 662 508 5372"
+            >
+              Llamar al 662 508 5372
             </a>
             <a href={`${base}#contacto`} class="btn btn-secondary">
               <span>Ir al formulario de contacto</span>
@@ -520,6 +587,50 @@ const directoryHref = "https://certification.nvaccess.org/?query=Gerardo+Hiram+N
     color: var(--color-primary-dark);
     font-weight: var(--font-weight-bold);
     text-decoration: underline;
+  }
+
+  .nvda-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .nvda-intent-box {
+    max-width: 58rem;
+  }
+
+  .nvda-intent-lead {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .nvda-faq-list {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 58rem;
+    margin: 0 auto;
+  }
+
+  .nvda-faq-item {
+    border: 1px solid var(--color-border);
+  }
+
+  .nvda-faq-question {
+    font-size: 1.15rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-main);
+    margin: 0 0 0.65rem 0;
+  }
+
+  .nvda-faq-answer {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    margin: 0;
   }
 
   .nvda-contact-actions {

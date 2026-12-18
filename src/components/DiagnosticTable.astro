@@ -2,6 +2,10 @@
 import Icon from './Icon.astro';
 import BrandBadge from './BrandBadge.astro';
 
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
 const symptoms = [
   {
     id: "lenta",
@@ -11,9 +15,12 @@ const symptoms = [
     cause: "Disco duro mecánico (HDD) con desgaste, saturación de inicio de Windows o falta de memoria RAM.",
     solution: "Actualización a disco sólido SSD de alta velocidad + Respaldo seguro de archivos + Optimización integral de Windows.",
     time: "24 a 48 horas",
-    warranty: "Garantía por escrito en taller",
+    warranty: "Garantía por escrito en servicio",
     whatsappText: "Hola Novotec, mi computadora está muy lenta (parece caracol). Quisiera cotizar actualización a disco sólido SSD y optimización en Hermosillo.",
-    phone: "526625085372"
+    phone: "526625085372",
+    detailSlug: "optimizacion-de-computadoras",
+    detailLabel: "Ver servicio de SSD y optimización",
+    detailAriaLabel: "Ver detalles del servicio de instalación de SSD y optimización de computadoras en Hermosillo"
   },
   {
     id: "calor",
@@ -23,9 +30,12 @@ const symptoms = [
     cause: "Ductos de ventilación tapados de polvo y resequedad de pasta térmica por las altas temperaturas de Sonora.",
     solution: "Mantenimiento térmico profundo, limpieza de disipador y ventilador, aplicación de pasta térmica de alta conductividad y prueba de estrés.",
     time: "24 horas",
-    warranty: "Garantía por escrito en taller",
+    warranty: "Garantía por escrito en servicio",
     whatsappText: "Hola Novotec, mi equipo se calienta mucho y el ventilador hace mucho ruido. Me interesa cotizar mantenimiento térmico en Hermosillo.",
-    phone: "526625085372"
+    phone: "526625085372",
+    detailSlug: "reparacion-de-laptops",
+    detailLabel: "Ver reparación de laptops y limpieza térmica",
+    detailAriaLabel: "Ver servicio de mantenimiento térmico y reparación de laptops en Hermosillo"
   },
   {
     id: "virus",
@@ -37,7 +47,10 @@ const symptoms = [
     time: "24 horas",
     warranty: "Garantía de limpieza y protección",
     whatsappText: "Hola Novotec, mi computadora tiene virus y publicidad sospechosa. Necesito desinfección protegiendo mis archivos personales.",
-    phone: "526625085372"
+    phone: "526625085372",
+    detailSlug: "eliminacion-de-virus",
+    detailLabel: "Ver servicio de eliminación de virus",
+    detailAriaLabel: "Ver detalles del servicio de eliminación de virus y malware en Hermosillo"
   },
   {
     id: "pantalla",
@@ -45,11 +58,14 @@ const symptoms = [
     title: "Laptop no da video, pantalla rota o parpadeante",
     shortDesc: "Las luces encienden pero la pantalla queda en negro, o parpadea al mover la tapa.",
     cause: "Falla de display LCD, flex de video dañado, bisagra fracturada o problema de memoria RAM / tarjeta madre.",
-    solution: "Diagnóstico electrónico en banco de trabajo, cambio de pantalla o flex de video con refacciones compatibles y calibradas.",
+    solution: "Diagnóstico electrónico especializado, cambio de pantalla o flex de video con refacciones compatibles y calibradas.",
     time: "24 a 48 horas",
     warranty: "Garantía por escrito en mano de obra y refacción",
     whatsappText: "Hola Novotec, la pantalla de mi laptop no da imagen o está rota. Quisiera cotizar diagnóstico y reparación en Hermosillo.",
-    phone: "526625085372"
+    phone: "526625085372",
+    detailSlug: "reparacion-de-laptops",
+    detailLabel: "Ver reparación de pantallas y encendido",
+    detailAriaLabel: "Ver detalles de reparación de pantallas y encendido de laptops en Hermosillo"
   },
   {
     id: "archivos",
@@ -61,7 +77,10 @@ const symptoms = [
     time: "Según volumen de datos",
     warranty: "Confidencialidad absoluta y revisión previa",
     whatsappText: "Hola Novotec, tengo un disco o memoria dañada con archivos importantes que necesito recuperar. ¿Podrían asesorarme?",
-    phone: "526625085372"
+    phone: "526625085372",
+    detailSlug: "recuperacion-de-datos",
+    detailLabel: "Ver servicio de recuperación de datos",
+    detailAriaLabel: "Ver protocolo de recuperación de datos y archivos en Hermosillo"
   },
   {
     id: "software",
@@ -73,7 +92,10 @@ const symptoms = [
     time: "Según alcance técnico",
     warranty: "Acompañamiento y soporte continuo",
     whatsappText: "Hola Novotec, me interesa cotizar una solución de software a la medida para mi negocio en Hermosillo.",
-    phone: "526861239845"
+    phone: "526861239845",
+    detailSlug: "",
+    detailLabel: "",
+    detailAriaLabel: ""
   }
 ];
 ---
@@ -83,7 +105,7 @@ const symptoms = [
     <div class="section-header">
       <span class="section-kicker">
         <Icon name="award" size={16} />
-        <span>Triage Rápido de Taller</span>
+        <span>Triage Técnico Rápido</span>
       </span>
       <h2 id="diagnostico-title" class="section-title">
         ¿Qué problema o síntoma presenta tu equipo hoy?
@@ -114,7 +136,7 @@ const symptoms = [
             <div class="symptom-header">
               <span class="symptom-badge">{s.badge}</span>
               {s.id === "lenta" && (
-                <span class="snail-mini-icon" aria-hidden="true" title="El caracol de la computadora lenta">
+                <span class="snail-mini-icon" aria-hidden="true">
                   🐌
                 </span>
               )}
@@ -130,13 +152,13 @@ const symptoms = [
       </div>
 
       <!-- Panel de Dictamen y Solución en Vivo (Región accesible) -->
-      <aside class="diagnostic-workbench" aria-label="Dictamen técnico y recomendación de taller">
+      <aside class="diagnostic-workbench" aria-label="Dictamen técnico y recomendación de servicio">
         <div class="workbench-header">
           <div class="workbench-status-pill">
             <span class="pulse-indicator" aria-hidden="true"></span>
             <span>Mesa de Diagnóstico Novotec Hermosillo</span>
           </div>
-          <span class="workbench-tag">25+ Años de Oficio</span>
+          <span class="workbench-tag">25+ Años de Experiencia</span>
         </div>
 
         {symptoms.map((s, idx) => (
@@ -169,7 +191,7 @@ const symptoms = [
               <div class="panel-field panel-field--highlight">
                 <span class="field-label">
                   <Icon name="check" size={18} />
-                  <span>Solución profesional en taller Novotec:</span>
+                  <span>Solución técnica Novotec:</span>
                 </span>
                 <p class="field-desc">{s.solution}</p>
               </div>
@@ -197,6 +219,16 @@ const symptoms = [
                 <Icon name="whatsapp" size={20} />
                 <span>Cotizar esta falla por WhatsApp</span>
               </a>
+
+              {s.detailSlug && (
+                <a
+                  href={`${base}${s.detailSlug}/`}
+                  class="btn btn-secondary panel-cta-sec"
+                  aria-label={s.detailAriaLabel}
+                >
+                  <span>{s.detailLabel}</span>
+                </a>
+              )}
 
               <a href="#contacto" class="btn btn-secondary panel-cta-sec">
                 <span>Llenar reporte detallado</span>

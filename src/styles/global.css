@@ -40,11 +40,14 @@ code, kbd, samp, pre, .font-mono {
   border-radius: var(--radius-xs);
 }
 
-/* Indicador de foco sobre fondos oscuros o modo taller */
+/* Indicador de foco sobre fondos oscuros */
 .theme-dark :focus-visible,
 [data-theme="dark"] :focus-visible,
 .section--dark :focus-visible,
-.site-header :focus-visible {
+.site-header :focus-visible,
+.hero-section :focus-visible,
+.nvda-hero :focus-visible,
+.diagnostic-workbench :focus-visible {
   outline: 3px solid var(--color-focus-inverse) !important;
   outline-offset: 3px !important;
 }
@@ -254,6 +257,19 @@ code, kbd, samp, pre, .font-mono {
 .btn-outline-dark:hover {
   border-color: var(--color-accent);
   background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.btn-outline-light {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.btn-outline-light:hover,
+.btn-outline-light:focus-visible {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }
 

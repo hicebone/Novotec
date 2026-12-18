@@ -1,4 +1,6 @@
 ---
+import { homeFaqs } from '../data/homeFaqs';
+
 interface ServiceFaqItem {
   question: string;
   answer: string;
@@ -11,6 +13,8 @@ interface Props {
   pageTitle?: string;
   pageDescription?: string;
   serviceFaqs?: ServiceFaqItem[];
+  serviceScope?: 'local' | 'remote-latam';
+  schemaServiceName?: string;
 }
 
 const {
@@ -19,7 +23,9 @@ const {
   canonicalUrl = "https://novotec.mx/",
   pageTitle = "Novotec | Servicio Técnico de Computadoras en Hermosillo",
   pageDescription = "Reparación y mantenimiento de computadoras y laptops en Hermosillo, Sonora. Más de 25 años de experiencia. Optimización, eliminación de virus y soporte técnico.",
-  serviceFaqs = []
+  serviceFaqs = [],
+  serviceScope,
+  schemaServiceName
 } = Astro.props;
 
 const nvAccessDirectoryUrl = "https://certification.nvaccess.org/?query=Gerardo+Hiram+Novoa+Blanco";
@@ -108,10 +114,6 @@ const businessNode = {
     {
       "@type": "State",
       "name": "Sonora"
-    },
-    {
-      "@type": "Country",
-      "name": "México"
     }
   ],
   "address": {
@@ -197,7 +199,7 @@ const businessNode = {
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
-          "name": "Soporte técnico remoto"
+          "name": "Soporte técnico remoto en español (México y Latinoamérica)"
         }
       },
       {
@@ -298,9 +300,10 @@ if (pageType !== "not-found") {
 }
 
 if (pageType === "nvda-expert") {
-  webPageNode.mainEntity = {
-    "@id": `${siteUrl}/#gerardo-novoa`
-  };
+  webPageNode.mainEntity = [
+    { "@id": `${siteUrl}/nvda-expert/#service` },
+    { "@id": `${siteUrl}/#gerardo-novoa` }
+  ];
   webPageNode.primaryImageOfPage = {
     "@type": "ImageObject",
     "url": badgeImageUrl
@@ -310,57 +313,29 @@ if (pageType === "nvda-expert") {
 const faqNode = {
   "@type": "FAQPage",
   "@id": `${siteUrl}/#faq`,
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "¿Cuánto tiempo tarda la reparación de una computadora o laptop?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "El tiempo promedio de diagnóstico inicial es de 24 a 48 horas. Mantenimientos preventivos, limpiezas internas, formateos o cambio de disco duro a unidad de estado sólido (SSD) frecuentemente quedan listos en 24 a 48 horas una vez autorizado el presupuesto."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Se pierden mis archivos o fotos al reparar o formatear?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. En Novotec realizamos un respaldo preventivo estricto de tus documentos, fotos y datos personales antes de realizar cualquier intervención en el sistema operativo o almacenamiento. Cuidamos tu privacidad y la integridad de tu información."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Qué puedo hacer si mi computadora o laptop está muy lenta?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "En la gran mayoría de los casos no es necesario comprar un equipo nuevo: una actualización a disco de estado sólido (SSD) de alta velocidad, ampliación de memoria RAM y una limpieza profunda del inicio de Windows multiplican la rapidez de tu equipo con una inversión mucho menor."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Qué tipos y marcas de computadoras atienden en Hermosillo?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Atendemos laptops y computadoras de escritorio de todas las marcas del mercado: HP, Dell, Lenovo, ASUS, Acer, Apple Mac, así como computadoras armadas para oficina, diseño y computadoras gamer."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿En qué situaciones aplica el soporte técnico remoto?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "El soporte remoto es una excelente alternativa para solucionar problemas de software, eliminación de publicidad molesta, configuración de impresoras, errores de programas o asesoría rápida sin que tengas que trasladar físicamente tu equipo."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Ofrecen garantía en las reparaciones?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Sí. Todos los trabajos efectuados y las refacciones instaladas cuentan con garantía por escrito en taller para tu entera tranquilidad y respaldo."
-      }
+  "mainEntity": homeFaqs.map(item => ({
+    "@type": "Question",
+    "name": item.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.a
     }
-  ]
+  }))
 };
+
+const localAreaServed = [
+  { "@type": "City", "name": "Hermosillo" },
+  { "@type": "State", "name": "Sonora" }
+];
+
+const remoteAreaServed = [
+  { "@type": "City", "name": "Hermosillo" },
+  { "@type": "State", "name": "Sonora" },
+  { "@type": "Country", "name": "México" },
+  { "@type": "Place", "name": "América Latina" }
+];
+
+const effectiveScope = serviceScope ?? (pageType === "nvda-expert" ? "remote-latam" : "local");
 
 const graph: Record<string, unknown>[] = pageType === "not-found"
   ? [
@@ -382,22 +357,59 @@ if (pageType === "home") {
 }
 if (pageType === "service") {
   const serviceId = `${canonicalUrl}#service`;
-  webPageNode.mainEntity = {"@id": serviceId};
-  graph.push({"@type": "Service", "@id": serviceId, "name": pageTitle.replace(" | Novotec", ""), "description": pageDescription, "url": canonicalUrl, "provider": {"@id": `${siteUrl}/#business`}, "areaServed": {"@type": "City", "name": "Hermosillo"}});
-  if (serviceFaqs.length > 0) {
-    graph.push({
-      "@type": "FAQPage",
-      "@id": `${canonicalUrl}#faq`,
-      "mainEntity": serviceFaqs.map(item => ({
-        "@type": "Question",
-        "name": item.question,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": item.answer
-        }
-      }))
-    });
+  webPageNode.mainEntity = { "@id": serviceId };
+  const serviceObj: Record<string, unknown> = {
+    "@type": "Service",
+    "@id": serviceId,
+    "name": schemaServiceName || pageTitle.replace(/\s*\|\s*Novotec(?:\s+Expert)?$/, ""),
+    "description": pageDescription,
+    "url": canonicalUrl,
+    "provider": { "@id": `${siteUrl}/#business` },
+    "areaServed": effectiveScope === "remote-latam" ? remoteAreaServed : localAreaServed
+  };
+  if (effectiveScope === "remote-latam") {
+    serviceObj.availableChannel = {
+      "@type": "ServiceChannel",
+      "serviceUrl": canonicalUrl,
+      "servicePhone": "+52-662-508-5372",
+      "availableLanguage": ["es", "es-MX"]
+    };
   }
+  graph.push(serviceObj);
+}
+if (pageType === "nvda-expert") {
+  const nvdaServiceId = `${siteUrl}/nvda-expert/#service`;
+  graph.push({
+    "@type": "Service",
+    "@id": nvdaServiceId,
+    "name": schemaServiceName || "Soporte técnico y capacitación NVDA en español",
+    "serviceType": "Soporte técnico remoto y capacitación en lector de pantalla NVDA",
+    "description": pageDescription,
+    "url": `${siteUrl}/nvda-expert/`,
+    "provider": { "@id": `${siteUrl}/#business` },
+    "performer": { "@id": `${siteUrl}/#gerardo-novoa` },
+    "areaServed": remoteAreaServed,
+    "availableChannel": {
+      "@type": "ServiceChannel",
+      "serviceUrl": `${siteUrl}/nvda-expert/`,
+      "servicePhone": "+52-662-508-5372",
+      "availableLanguage": ["es", "es-MX"]
+    }
+  });
+}
+if ((pageType === "service" || pageType === "nvda-expert") && serviceFaqs.length > 0) {
+  graph.push({
+    "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
+    "mainEntity": serviceFaqs.map(item => ({
+      "@type": "Question",
+      "name": item.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": item.answer
+      }
+    }))
+  });
 }
 
 const schemaData = {

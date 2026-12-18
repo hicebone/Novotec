@@ -14,15 +14,15 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
     <div class="hero-content">
       <div class="hero-badge-kicker">
         <span class="badge-dot" aria-hidden="true"></span>
-        <span class="badge-text">Taller Especializado en Hermosillo · 25+ Años de Oficio</span>
+        <span class="badge-text">Servicio Técnico en Hermosillo y Sonora · 25+ Años de Experiencia</span>
       </div>
 
       <h1 id="hero-title" class="hero-title">
-        Reparación de computadoras en Hermosillo: <span class="hero-title-accent">diagnóstico honesto y solución garantizada</span>
+        Novotec Hermosillo: <span class="hero-title-accent">soporte técnico en cómputo y asistencia remota NVDA</span>
       </h1>
 
       <p class="hero-description">
-        En Novotec resolvemos problemas reales de laptops y PCs de escritorio: computadoras lentas que se arrastran como caracol, sobrecalentamiento, pantallas rotas o negras, virus invasivos y rescate de información valiosa. Sin tecnicismos confusos y con presupuesto por escrito antes de intervenir.
+        En Novotec te ayudamos con reparación de laptops y computadoras de escritorio, instalación de SSD, eliminación de virus y rescate de archivos a domicilio o con cita en Hermosillo y Sonora, además de soporte técnico remoto y capacitación NVDA en español para México y Latinoamérica. Diagnóstico honesto y presupuesto por escrito antes de intervenir.
       </p>
 
       <div class="hero-actions">
@@ -32,18 +32,29 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
         </a>
 
         <a
-          href="https://wa.me/526625085372?text=Hola%20Novotec%2C%20quisiera%20cotizar%20un%20servicio%20de%20reparaci%C3%B3n%20para%20mi%20computadora%20en%20Hermosillo."
+          href="https://wa.me/526625085372?text=Hola%20Novotec%2C%20quisiera%20cotizar%20un%20servicio%20t%C3%A9cnico%20para%20mi%20computadora%20o%20laptop%20en%20Hermosillo%20o%20soporte%20remoto."
           class="btn btn-whatsapp btn-hero"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Cotizar por WhatsApp: Reparación de computadoras en Hermosillo (+52 662 508 5372, abre en nueva pestaña)"
+          aria-label="Cotizar por WhatsApp desde portada con Novotec (+52 662 508 5372, abre en nueva pestaña)"
         >
           <Icon name="whatsapp" size={22} />
           <span>Cotizar por WhatsApp</span>
         </a>
       </div>
 
-      <!-- Tira de 3 certezas técnicas de taller -->
+      <div class="hero-call-wrap">
+        <a
+          href="tel:+526625085372"
+          class="hero-call-link"
+          aria-label="Llamar directamente desde portada a Novotec al +52 662 508 5372"
+        >
+          <Icon name="phone" size={17} />
+          <span>Llamar al +52 662 508 5372 (Lun–Sáb, MST)</span>
+        </a>
+      </div>
+
+      <!-- Tira de 3 certezas técnicas -->
       <ul class="hero-guarantees" aria-label="Compromisos centrales de servicio">
         <li class="guarantee-item">
           <span class="guarantee-check" aria-hidden="true">
@@ -99,7 +110,7 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
         <div class="stage-topbar">
           <span class="topbar-chip">
             <span class="topbar-dot" aria-hidden="true"></span>
-            <span>Mesa de Taller Activa</span>
+            <span>Diagnóstico Técnico Activo</span>
           </span>
           <span class="topbar-code">Hermosillo, Sonora</span>
         </div>
@@ -107,7 +118,7 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
         <div class="stage-image-wrapper">
           <img
             src={heroImgSrc}
-            alt="Técnico especialista de Novotec realizando diagnóstico y mantenimiento a una laptop en banco de trabajo"
+            alt="Técnico especialista de Novotec realizando diagnóstico y mantenimiento a una laptop durante revisión técnica de cómputo en Hermosillo"
             class="stage-img"
             width="900"
             height="600"
@@ -230,8 +241,31 @@ const heroImgSrc = `${base}imagenes/opt/reparacion-optimizada.webp`;
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 2.75rem;
+    margin-bottom: 1rem;
     width: 100%;
+  }
+
+  .hero-call-wrap {
+    margin-bottom: 2rem;
+    width: 100%;
+  }
+
+  .hero-call-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.35rem 0.2rem;
+    color: #93c5fd;
+    font-weight: var(--font-weight-semibold);
+    font-size: 0.96rem;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .hero-call-link:hover,
+  .hero-call-link:focus-visible {
+    color: #ffffff;
   }
 
   .btn-hero {
