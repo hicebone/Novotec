@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { googleBusinessProfileUrl } from '../data/businessProfile';
 ---
 
 <section id="contacto" class="section">
@@ -61,16 +62,16 @@ import Icon from './Icon.astro';
             <Icon name="map-pin" size={26} />
           </div>
           <div>
-            <h3 class="info-title">Ubicación</h3>
-            <p class="info-desc">Hermosillo, Sonora, México</p>
+            <h3 class="info-title">Área de servicio</h3>
+            <p class="info-desc">Hermosillo, Sonora, México. Atención a domicilio o con cita.</p>
             <a
-              href="https://www.google.com/maps/search/Hermosillo,+Sonora,+Mexico"
+              href={googleBusinessProfileUrl}
               class="info-link"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Ver en Google Maps: Ubicación de Novotec en Hermosillo (abre en nueva pestaña)"
+              aria-label="Ver ficha de Novotec en Google Maps (abre en nueva pestaña)"
             >
-              Ver en Google Maps
+              Ver ficha de Novotec en Google Maps
             </a>
           </div>
         </article>

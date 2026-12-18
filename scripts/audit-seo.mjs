@@ -62,6 +62,12 @@ try {
       if (route === '/') {
         const businessNode = nodes.find(n => Array.isArray(n['@type']) ? n['@type'].includes('LocalBusiness') : n['@type'] === 'LocalBusiness');
         assert.ok(businessNode, 'Falta nodo LocalBusiness en /');
+        const expectedMapUrl = 'https://www.google.com/maps/search/?api=1&query=Novotec%20Hermosillo&query_place_id=ChIJjRezps2EzoYRCoPJhq-C_tA';
+        assert.equal(businessNode.hasMap, expectedMapUrl, 'hasMap no apunta a la ficha oficial');
+        assert.ok(businessNode.sameAs.includes(expectedMapUrl), 'Falta ficha oficial en LocalBusiness.sameAs');
+        const mapLink = page.locator('#contacto a[href="'+expectedMapUrl+'"]');
+        assert.equal(await mapLink.count(), 1, 'El enlace de contacto debe apuntar a la ficha oficial');
+        assert.equal(await mapLink.getAttribute('aria-label'), 'Ver ficha de Novotec en Google Maps (abre en nueva pestaña)');
         const areas = Array.isArray(businessNode.areaServed) ? businessNode.areaServed : [businessNode.areaServed];
         const areaNames = areas.filter(Boolean).map(a => a.name);
         assert.ok(areaNames.includes('Hermosillo') && areaNames.includes('Sonora'), 'LocalBusiness.areaServed incompleto');
