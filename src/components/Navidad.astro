@@ -34,20 +34,22 @@
     flake.style.setProperty('--duration',(4+Math.random()*5)+'s');
     snow.appendChild(flake);
   }
-  var greeting='Jo, jo, jo. ¡Feliz Navidad! Novotec les desea una Feliz Navidad.';
+  // Replace with an original or commercially licensed recording before merging.
+  var audioUrl='/audio/santa-novotec.mp3';
+  var greetingAudio=new Audio(audioUrl);
+  greetingAudio.preload='none';
   function speak(){
-    if(!('speechSynthesis' in window))return false;
-    try{
-      window.speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(greeting);u.lang='es-MX';u.rate=.88;u.volume=.8;
-      window.speechSynthesis.speak(u);return true;
-    }catch(e){return false}
+    greetingAudio.currentTime=0;
+    return greetingAudio.play().then(function(){button.hidden=true;return true}).catch(function(){button.hidden=false;return false});
   }
+  button.hidden=false;
+  button.textContent='Activar saludo navideño';
+  button.addEventListener('click',function(){void speak()});
   // Browsers may disallow speech without a user gesture.
   button.hidden=false;
   button.addEventListener('click',function(){if(speak()){button.hidden=true}});
   // Best-effort automatic greeting; the accessible button remains available.
-  setTimeout(function(){if(!document.hidden)speak()},3500);
+  setTimeout(function(){if(!document.hidden)void speak()},3500);
   setTimeout(function(){scene.remove()},12000);
   setTimeout(function(){button.remove()},25000);
 })();
