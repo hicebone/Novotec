@@ -211,8 +211,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Instalación de SSD y optimización de computadoras en Hermosillo",
     title: "Instalación de SSD y optimización de computadoras lentas en Hermosillo",
-    seoTitle: "SSD y Optimización de Computadoras en Hermosillo | Novotec",
-    description: "¿Computadora lenta? Cambia tu disco duro por un SSD SATA o NVMe y amplía RAM en Hermosillo con respaldo o clonación sin perder tus archivos. Cotiza hoy.",
+    seoTitle: "Optimización Windows y SSD en Hermosillo | Novotec",
+    description: "Optimización de Windows 10 y 11 por $299 MXN en Hermosillo. Mejoramos inicio y configuración según tu equipo. SSD y RAM se cotizan aparte. Escríbenos.",
     leadSummary: "¿Windows 10 u 11 tarda mucho en iniciar? Promoción de optimización de Windows por $299 MXN en Hermosillo. Evaluamos el equipo y mejoramos el inicio y la configuración sin prometer resultados imposibles. SSD, RAM y refacciones se cotizan por separado.",
     intro: "Cuando el Administrador de tareas marca disco al 100% constante o los programas se congelan, el cuello de botella suele ser un disco duro mecánico antiguo o poca RAM. Revisamos compatibilidad física y salud SMART antes de migrar.",
     intentSection: {
