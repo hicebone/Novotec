@@ -26,6 +26,11 @@ TRANSITIONS = {
     "perdido": set(),
 }
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS commercial_registry_identity (
+ id INTEGER PRIMARY KEY CHECK(id=1), marker TEXT NOT NULL
+);
+INSERT OR IGNORE INTO commercial_registry_identity (id, marker)
+VALUES (1,'NOVOTEC_COMMERCIAL_REGISTRY_V1');
 CREATE TABLE IF NOT EXISTS opportunities (
  id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
  origin TEXT NOT NULL CHECK(origin IN ('whatsapp','telefono','formulario','google_business','referido','otro')),
@@ -59,13 +64,25 @@ def connect(path):
     if path.exists() and path.is_symlink():
         raise ValueError("Se rechaza archivo de base de datos simbólico.")
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if not path.exists():
+    created = not path.exists()
+    if created:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         os.close(fd)
     else:
         if os.name == "posix" and (path.stat().st_mode & 0o077):
             raise PermissionError("La base existente tiene permisos demasiado amplios; usar chmod 600.")
     db = sqlite3.connect(path)
+    if not created:
+        try:
+            marker = db.execute("SELECT marker FROM commercial_registry_identity WHERE id=1").fetchone()
+            if marker != ("NOVOTEC_COMMERCIAL_REGISTRY_V1",):
+                raise ValueError("No es una base exclusiva del registro comercial Novotec.")
+        except sqlite3.Error as e:
+            db.close()
+            raise ValueError("Base SQLite existente sin identificador comercial: acceso bloqueado.") from e
+        except ValueError:
+            db.close()
+            raise
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA busy_timeout=3000")
     db.executescript(SCHEMA)
