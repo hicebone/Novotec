@@ -213,7 +213,7 @@ export const localServices: LocalService[] = [
     title: "Instalación de SSD y optimización de computadoras lentas en Hermosillo",
     seoTitle: "SSD y Optimización de Computadoras en Hermosillo | Novotec",
     description: "¿Computadora lenta? Cambia tu disco duro por un SSD SATA o NVMe y amplía RAM en Hermosillo con respaldo o clonación sin perder tus archivos. Cotiza hoy.",
-    leadSummary: "Si tu computadora está lenta y tarda minutos en responder, cambiamos tu disco duro por un SSD SATA o M.2 NVMe y optimizamos Windows o RAM protegiendo tus archivos.",
+    leadSummary: "¿Windows 10 u 11 tarda mucho en iniciar? Promoción de optimización de Windows por $299 MXN en Hermosillo. Evaluamos el equipo y mejoramos el inicio y la configuración sin prometer resultados imposibles. SSD, RAM y refacciones se cotizan por separado.",
     intro: "Cuando el Administrador de tareas marca disco al 100% constante o los programas se congelan, el cuello de botella suele ser un disco duro mecánico antiguo o poca RAM. Revisamos compatibilidad física y salud SMART antes de migrar.",
     intentSection: {
       heading: "Quiero cambiar mi disco duro por un SSD sin perder mis archivos",
@@ -225,6 +225,7 @@ export const localServices: LocalService[] = [
       ]
     },
     symptoms: [
+      "Windows 10 u 11 responde lento y tiene demasiados programas al inicio",
       "Windows demora varios minutos en iniciar y abrir el navegador",
       "Uso de disco al 100% constante o congelamientos al cambiar de ventana",
       "Poca memoria RAM disponible para videollamadas, ofimática o estudio",
@@ -234,7 +235,8 @@ export const localServices: LocalService[] = [
       "Evaluación de salud del disco actual (SMART), ranuras disponibles y tipo compatible (SATA o NVMe).",
       "Respaldo preventivo o clonación ordenada según el estado físico de la unidad existente.",
       "Instalación de unidad de estado sólido (SSD) y/o módulos de memoria RAM compatibles.",
-      "Limpieza de procesos de inicio innecesarios y verificación de respuesta fluida."
+      "Limpieza de procesos de inicio innecesarios y verificación de respuesta fluida.",
+      "En la optimización básica de $299 MXN: revisión de inicio, configuración y ajustes de rendimiento aplicables, con explicación y autorización antes de los cambios."
     ],
     benefits: [
       "Reducción drástica de tiempos de encendido y apertura de programas cuando se migra de disco mecánico HDD a SSD.",
@@ -243,12 +245,13 @@ export const localServices: LocalService[] = [
     ],
     limitations: [
       "Una actualización a SSD o RAM acelera notablemente el uso cotidiano y de oficina, pero no convierte un procesador antiguo o sin tarjeta gráfica en equipo para juegos pesados o edición 3D exigente.",
-      "Si el disco original presenta sectores dañados severos, priorizamos rescatar datos e instalar sistema limpio en lugar de clonar errores."
+      "Si el disco original presenta sectores dañados severos, priorizamos rescatar datos e instalar sistema limpio en lugar de clonar errores.",
+      "La promoción de optimización de Windows por $299 MXN no incluye SSD, RAM, refacciones, licencias, recuperación de datos ni reparación de fallas físicas; esos trabajos requieren cotización aparte."
     ],
     advice: "Comparte el modelo de tu computadora o laptop y cuánta información aproximada deseas conservar para orientarte mejor sobre capacidad de SSD y RAM.",
     areaNote: "Actualización y mantenimiento de equipos en Hermosillo, Sonora.",
-    ctaLabel: "Cotizar SSD y optimización por WhatsApp",
-    whatsappMessage: "Hola Novotec, mi computadora está lenta y quiero cotizar cambio a disco SSD y optimización en Hermosillo sin perder mis archivos.",
+    ctaLabel: "Solicitar optimización de Windows por $299 por WhatsApp",
+    whatsappMessage: "Hola Novotec, me interesa la optimización de Windows por $299 MXN en Hermosillo. ¿Qué incluye para mi equipo y cuándo pueden atenderme?",
     crossLinks: [
       {
         slug: "instalacion-de-windows",
@@ -262,6 +265,10 @@ export const localServices: LocalService[] = [
       }
     ],
     faqs: [
+      {
+        question: "¿Qué incluye la optimización de Windows por $299 MXN?",
+        answer: "La promoción corresponde a revisión y ajustes básicos de rendimiento de Windows 10 u 11, como programas de inicio y configuración aplicable al equipo. Explicamos los cambios antes de realizarlos. No incluye disco SSD, memoria RAM, refacciones, licencias ni reparación de daños físicos, que se cotizan por separado; los resultados dependen del estado del equipo."
+      },
       {
         question: "¿Pierdo mis archivos o programas al cambiar mi disco a SSD?",
         answer: "No. Antes de retirar o sustituir la unidad evaluamos si conviene clonar tu sistema sano o realizar respaldo previo e instalación limpia para preservar tus documentos y fotos."
