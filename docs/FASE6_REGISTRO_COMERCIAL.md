@@ -38,3 +38,35 @@ Protecciones del prototipo: interfaz en español con etiquetas y región `role=s
 **No utilizar como servicio de producción:** no incluye cuentas individuales, HTTPS por proxy, rotación y recuperación de credenciales para múltiples operadores, límites de intentos, protección avanzada ante procesos no autorizados en el mismo equipo, copia de seguridad de producción ni control granular de permisos. Para desplegarlo en Contabo se requiere diseño y revisión adicionales, prueba de restauración y autorización explícita. No publicar en GitHub Pages ni habilitar puerto remoto.
 
 Pruebas automatizadas en GitHub Actions: `python -m unittest discover -s tests -p 'test_commercial*.py' -v`. No equivalen a pruebas manuales NVDA/TalkBack.
+
+## Pruebas manuales accesibles para Windows y Android
+
+### NVDA + teclado en Windows (sin datos personales)
+
+Desde PowerShell, en la raíz de una copia local del repositorio y con Python instalado, usar una base de **pruebas** separada:
+
+```powershell
+py -3 scripts/commercial_local_server.py --db "$env:TEMP\novotec-commercial-demo.sqlite" --port 8765
+```
+
+Copiar el token temporal indicado por la terminal (no compartirlo). Abrir `http://127.0.0.1:8765/` en el navegador de la misma computadora. Con NVDA, comprobar:
+
+1. Teclas **H** para recorrer títulos, **F** para formularios y **Tab/Shift+Tab** para avanzar o retroceder por todos los controles.
+2. Etiquetas anunciadas para token, origen, servicio, oportunidad, estado y montos. Confirmar que el foco es visible.
+3. Acceder, crear un ejemplo ficticio y comprobar que el aviso `role=status` se verbaliza; nunca introducir teléfono, nombre ni datos verdaderos.
+4. Intentar marcar una oportunidad como `ganado` sin cotización: debe anunciarse un error sin cerrar ni guardar una venta.
+5. Seguir `nuevo → contactado → cotizado` por $299 y después `ganado` con $299 cobrados. Verificar las cifras y la tabla con NVDA.
+6. Actualizar la página y verificar que los datos **ficticios** siguen en la SQLite temporal; cerrar servidor con Ctrl+C.
+
+### TalkBack (Android) con USB/ADB, sin exponer puertos
+
+El servidor SOLO escucha en `127.0.0.1` de Windows. **No abrir el puerto 8765 en el firewall ni usar la IP pública o de la red local.** Para probar desde Android conectado físicamente por USB y con ADB autorizado en Windows, ejecutar en otra consola:
+
+```powershell
+adb devices
+adb reverse tcp:8765 tcp:8765
+```
+
+En el navegador del teléfono abrir `http://127.0.0.1:8765/`; usar TalkBack para recorrer títulos, formularios, botones, avisos y tablas. La redirección ADB no publica el servicio en Internet. Finalizada la prueba, ejecutar `adb reverse --remove tcp:8765`, cerrar el servidor con Ctrl+C y desconectar el USB. Usar exclusivamente datos ficticios.
+
+**Limitación:** pasar el token del servidor al teléfono puede resultar incómodo; esta prueba es solo para dispositivos bajo control del operador. No guardar token ni información de clientes en el móvil. La maqueta no certifica WCAG ni sustituye una auditoría manual.
