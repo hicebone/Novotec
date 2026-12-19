@@ -5,6 +5,7 @@ Sin cookies, CORS ni rutas externas; API con token efímero de 256 bits y
 Authorization: Bearer. Escucha solamente en 127.0.0.1. Datos ficticios únicamente.
 """
 import argparse
+from contextlib import closing
 import json
 import secrets
 import sys
@@ -159,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def run_db(self, callback):
-        with connect(self.server.dbpath) as db:
+        with closing(connect(self.server.dbpath)) as db:
             return callback(db)
 
     def do_GET(self):
@@ -226,8 +227,8 @@ def main():
     parser.add_argument("--port",type=int,default=8765)
     args=parser.parse_args()
     if args.port < 1024 or args.port > 65535:parser.error("Puerto fuera de rango (1024-65535).")
-    dbpath=Path(args.db).expanduser().resolve(strict=False)
-    with connect(dbpath):
+    dbpath=Path(args.db).expanduser().absolute()
+    with closing(connect(dbpath)):
         pass
     token=secrets.token_urlsafe(32)
     server=Server(("127.0.0.1",args.port),dbpath,token)
