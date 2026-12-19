@@ -64,4 +64,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Ejecutar pruebas del registro comercial aislado
-        run: python -m unittest discover -s tests -p test_commercial_registry.py -v
+        run: python -m unittest discover -s tests -p 'test_commercial*.py' -v
