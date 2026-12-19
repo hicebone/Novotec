@@ -1,4 +1,6 @@
 import http.client
+from contextlib import closing
+from html.parser import HTMLParser
 import json
 import tempfile
 import threading
@@ -14,7 +16,7 @@ class LocalPanelTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "commercial-local-test.sqlite"
-        with connect(self.path):
+        with closing(connect(self.path)):
             pass
         self.server = Server(("127.0.0.1",0),self.path,"TEST_TOKEN_NEVER_USE_IN_PRODUCTION")
         self.thread = threading.Thread(target=self.server.serve_forever,daemon=True)
@@ -80,6 +82,58 @@ class LocalPanelTests(unittest.TestCase):
         status,_=self.request("POST","/api/opportunities",
           {"origin":"whatsapp","service":"reparacion-pc","phone":"123"})
         self.assertEqual(status,400)
+
+    def test_accessibility_labels_and_announced_feedback(self):
+        class FormChecker(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids = set()
+                self.inputs = []
+                self.labels = set()
+                self.status = False
+                self.lang = False
+
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if a.get("id"):
+                    self.ids.add(a["id"])
+                if tag == "html":
+                    self.lang = a.get("lang") == "es-MX"
+                if tag in ("input", "select") and a.get("id"):
+                    self.inputs.append(a["id"])
+                if tag == "label":
+                    self.labels.add(a.get("for"))
+                if a.get("role") == "status" and a.get("aria-live") == "polite":
+                    self.status = True
+
+        status, html = self.request("GET", "/", token=False)
+        self.assertEqual(status, 200)
+        parsed = FormChecker()
+        parsed.feed(html)
+        self.assertTrue(parsed.lang)
+        self.assertTrue(parsed.status)
+        self.assertTrue(set(parsed.inputs).issubset(parsed.labels))
+        self.assertEqual(len(parsed.ids), len(set(parsed.ids)))
+        self.assertNotIn("localStorage", html)
+        self.assertNotIn("sessionStorage", html)
+
+    def test_api_rejects_wrong_credentials_and_invalid_amounts(self):
+        status,_ = self.request("POST", "/api/opportunities",
+                                {"origin":"whatsapp","service":"ssd"}, token=False)
+        self.assertEqual(status, 401)
+        status,_ = self.request("POST", "/api/opportunities",
+                                {"origin":"whatsapp","service":"ssd"}, extra={"Origin":"https://evil.test"})
+        self.assertEqual(status, 403)
+        status, created = self.request("POST", "/api/opportunities",
+                                      {"origin":"whatsapp","service":"ssd"})
+        self.assertEqual(status, 201)
+        oid=created["id"]
+        status,_=self.request("PATCH","/api/opportunities/"+oid,
+             {"status":"contactado","quoted":"-1","paid":None})
+        self.assertEqual(status,400)
+        status, report=self.request("GET","/api/report")
+        self.assertEqual(report["contactado"]["count"],0)
+        self.assertEqual(report["nuevo"]["count"],1)
 
 if __name__=="__main__":
     unittest.main()
