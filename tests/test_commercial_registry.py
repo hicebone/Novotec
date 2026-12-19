@@ -38,6 +38,21 @@ class CommercialRegistryTests(unittest.TestCase):
         columns = {r[1] for r in self.db.execute("pragma table_info(opportunities)")}
         self.assertFalse(columns.intersection({"phone", "email", "name", "message"}))
 
+    def test_existing_unrelated_sqlite_is_never_modified(self):
+        import sqlite3
+        other = Path(self.tmp.name) / "historical-analytics.sqlite"
+        with sqlite3.connect(other) as db:
+            db.execute("CREATE TABLE existing_events (value TEXT)")
+            db.execute("INSERT INTO existing_events VALUES ('original')")
+        import os
+        if os.name == "posix":
+            other.chmod(0o600)
+        with self.assertRaises(ValueError):
+            registry.connect(other)
+        with sqlite3.connect(other) as db:
+            self.assertEqual(db.execute("SELECT value FROM existing_events").fetchone()[0], "original")
+            self.assertNotIn("opportunities", [r[0] for r in db.execute("SELECT name FROM sqlite_master")])
+
     def test_invalid_origin_or_amount_is_rejected(self):
         with self.assertRaises(ValueError):
             registry.add(self.db, "unknown", "optimizacion")
