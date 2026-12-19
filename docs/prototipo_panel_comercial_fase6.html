@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Novotec — Demo local del panel comercial (datos ficticios)</title>
+<style>
+:root{font:16px/1.55 system-ui,Arial,sans-serif;color:#142033;background:#f5f7fa}
+body{max-width:70rem;margin:0 auto;padding:1.25rem}
+h1,h2{line-height:1.25}
+section{background:white;padding:1.25rem;border:1px solid #c9d2df;border-radius:0.65rem;margin:1.3rem 0}
+label{display:block;font-weight:650;margin-top:0.8rem}
+input,select,button{font:inherit;max-width:100%;padding:0.6rem;margin-top:0.25rem}
+input,select{width:24rem;border:1px solid #526174;border-radius:0.3rem}
+button{border:0;border-radius:0.3rem;background:#124cb4;color:white;cursor:pointer;padding:0.7rem 1.1rem}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff9800;outline-offset:3px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:0.7rem;border-bottom:1px solid #d3dce8}
+.tablewrap{overflow-x:auto}
+.note{border-left:4px solid #a24200;padding:0.8rem 1rem;background:#fff4e4}
+fieldset{border:1px solid #aebbc9;margin-top:1rem}
+@media(max-width:40rem){body{padding:0.6rem}input,select{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Novotec — demostración local del registro comercial</h1>
+<p class="note"><strong>SOLO DEMOSTRACIÓN:</strong> no hay autenticación, conexión con Contabo, almacenamiento, envío de datos ni clientes reales. No introducir datos personales. Al recargar, se pierde todo.</p>
+<p>Esta pantalla permite practicar con registros ficticios. Un clic de WhatsApp nunca se considera una venta por sí solo.</p>
+<section aria-labelledby="reg-title">
+<h2 id="reg-title">Crear oportunidad ficticia</h2>
+<form id="newForm">
+<label for="origin">Origen del contacto</label>
+<select id="origin" required><option value="">Seleccionar origen</option><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="formulario">Formulario</option><option value="google_business">Google Business</option><option value="referido">Referido</option><option value="otro">Otro</option></select>
+<label for="service">Servicio solicitado</label>
+<select id="service" required><option value="">Seleccionar servicio</option><option>Optimización Windows $299</option><option>Reparación de laptops</option><option>Reparación de computadoras</option><option>Instalación SSD</option><option>Otro servicio</option></select>
+<p><button type="submit">Crear oportunidad ficticia</button></p>
+</form>
+</section>
+<section aria-labelledby="update-title">
+<h2 id="update-title">Actualizar oportunidad ficticia</h2>
+<form id="updateForm">
+<label for="opportunity">Oportunidad</label>
+<select id="opportunity" required><option value="">Primero cree una oportunidad</option></select>
+<label for="status">Nuevo estado</label>
+<select id="status" required><option value="">Seleccionar estado</option><option value="contactado">Contactado</option><option value="cotizado">Cotizado</option><option value="ganado">Ganado</option><option value="perdido">Perdido</option></select>
+<label for="quoted">Importe cotizado en MXN (opcional)</label>
+<input id="quoted" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" placeholder="299.00">
+<label for="paid">Importe cobrado en MXN (opcional)</label>
+<input id="paid" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" placeholder="299.00">
+<p><button type="submit">Actualizar registro ficticio</button></p>
+</form>
+</section>
+<p id="feedback" role="status" aria-live="polite" aria-atomic="true">Listo para comenzar la demostración.</p>
+<section aria-labelledby="summary-title">
+<h2 id="summary-title">Resumen ficticio</h2>
+<p>Oportunidades: <strong id="count">0</strong>. Cotizadas: <strong id="quotes">0</strong>. Ganadas: <strong id="won">0</strong>. Cobrado: <strong id="revenue">0.00 MXN</strong>.</p>
+<h2>Registros de prueba</h2>
+<div class="tablewrap"><table><caption>Oportunidades introducidas en esta sesión de demostración</caption><thead><tr><th scope="col">ID</th><th scope="col">Servicio</th><th scope="col">Origen</th><th scope="col">Estado</th><th scope="col">Cotizado</th><th scope="col">Cobrado</th></tr></thead><tbody id="rows"><tr><td colspan="6">Sin registros ficticios.</td></tr></tbody></table></div>
+</section>
+</main>
+<script>
+"use strict";
+(function(){
+const records=[];
+const valid={nuevo:["contactado","perdido"],contactado:["cotizado","perdido"],cotizado:["ganado","perdido"],ganado:[],perdido:[]};
+const $=id=>document.getElementById(id);
+const money=n=>(n/100).toFixed(2)+" MXN";
+function parseMoney(text,oldValue){if(text==="")return oldValue;const n=Number(text);if(!Number.isFinite(n)||n<0||n>10000000||!/^\d+(?:\.\d{1,2})?$/.test(text))throw Error("Importe inválido: introduce pesos con hasta dos decimales.");return Math.round(n*100);}
+function feedback(msg){$("feedback").textContent=msg;}
+function render(){
+$("count").textContent=String(records.length);
+$("quotes").textContent=String(records.filter(x=>x.state==="cotizado").length);
+$("won").textContent=String(records.filter(x=>x.state==="ganado").length);
+$("revenue").textContent=money(records.reduce((s,x)=>s+x.paid,0));
+const select=$("opportunity"),old=select.value;select.replaceChildren();
+if(!records.length){const opt=document.createElement("option");opt.value="";opt.textContent="Primero cree una oportunidad";select.append(opt);}
+for(const r of records){const opt=document.createElement("option");opt.value=r.id;opt.textContent=r.id+": "+r.service+" ("+r.state+")";select.append(opt);}
+if(records.some(x=>x.id===old))select.value=old;
+const tbody=$("rows");tbody.replaceChildren();
+if(!records.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Sin registros ficticios.";tr.append(td);tbody.append(tr);}
+for(const r of records){const tr=document.createElement("tr");for(const t of [r.id,r.service,r.origin,r.state,money(r.quoted),money(r.paid)]){const td=document.createElement("td");td.textContent=t;tr.append(td);}tbody.append(tr);}
+}
+$("newForm").addEventListener("submit",event=>{
+event.preventDefault();const origin=$("origin").value,service=$("service").value;
+if(!origin||!service)return;
+const id="DEMO-"+String(records.length+1).padStart(3,"0");
+records.push({id,origin,service,state:"nuevo",quoted:0,paid:0});
+render();$("opportunity").value=id;feedback("Oportunidad ficticia "+id+" creada. Estado: nuevo.");$("newForm").reset();
+});
+$("updateForm").addEventListener("submit",event=>{
+event.preventDefault();const r=records.find(x=>x.id===$("opportunity").value);if(!r){feedback("Error: seleccione una oportunidad.");return;}
+const status=$("status").value;
+try{
+if(!status || (status!==r.state && !valid[r.state].includes(status)))throw Error("Cambio de estado no permitido. Siga nuevo, contactado, cotizado y ganado, o cierre como perdido.");
+const quoted=parseMoney($("quoted").value,r.quoted),paid=parseMoney($("paid").value,r.paid);
+if(paid>quoted)throw Error("El importe cobrado no puede superar lo cotizado.");
+if(status!=="ganado"&&paid!==0)throw Error("Solo una venta ganada puede registrar cobros.");
+if(status==="ganado"&&quoted===0)throw Error("Para marcar ganado debe existir una cotización positiva.");
+r.state=status;r.quoted=quoted;r.paid=paid;render();feedback("Oportunidad "+r.id+" actualizada a "+status+". Cobrado: "+money(paid)+".");$("updateForm").reset();$("opportunity").value=r.id;
+}catch(e){feedback("Error: "+e.message);}
+});
+render();
+})();
+</script>
+</body>
+</html>
