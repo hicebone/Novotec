@@ -50,7 +50,7 @@ export const localServices: LocalService[] = [
     title: "Reparación de laptops en Hermosillo",
     seoTitle: "Reparación de Laptops en Hermosillo y Sonora | Novotec",
     description: "¿Tu laptop no enciende, se calienta, da pantalla azul o rompió bisagras? Diagnóstico por componente en Hermosillo y cotización por WhatsApp o llamada.",
-    leadSummary: "Atención especializada para laptops en Hermosillo y Sonora: diagnosticamos energía, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de cambiar refacciones.",
+    leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
       heading: "Mi laptop no enciende o muestra pantalla azul: qué revisamos primero",
