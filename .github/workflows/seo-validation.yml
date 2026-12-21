@@ -54,3 +54,14 @@ jobs:
             audit-full.json
             audit-production.json
           retention-days: 7
+
+  commercial-registry-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ejecutar pruebas del registro comercial aislado
+        run: python -m unittest discover -s tests -p 'test_commercial*.py' -v
