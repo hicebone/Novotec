@@ -77,6 +77,12 @@ const quoteHeading = service.serviceScope === 'remote-latam'
         </div>
         <p>Cuéntanos la marca, el modelo y la falla de tu equipo. Te orientamos sobre el siguiente paso y acordamos el presupuesto antes de intervenir.</p>
 
+        <ul class="service-trust-strip" aria-label="Certezas del servicio">
+          <li>Diagnóstico y presupuesto previo antes de intervenir</li>
+          <li>{service.serviceScope === 'remote-latam' ? 'Sesión remota supervisada (MST / UTC-7)' : 'Atención en Hermosillo con cita o a domicilio según el caso'}</li>
+          <li>Garantía por escrito conforme al alcance acordado</li>
+        </ul>
+
         {service.intentSection && (
           <section class="service-intent" aria-labelledby="intent-title">
             <h2 id="intent-title">{service.intentSection.heading}</h2>
@@ -217,4 +223,11 @@ const quoteHeading = service.serviceScope === 'remote-latam'
   .service-content nav a:not(.btn), .service-content p > a:not(.btn):only-child { display: inline-flex; align-items: center; min-height: 24px; padding-block: 0.15rem; }
   .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; }
   .service-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+  .service-content .service-trust-strip { list-style: none; padding: 0.85rem 1rem; margin-block: 1rem 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0.65rem 1rem; border: 1px solid var(--color-primary-border, #bfdbfe); border-radius: 10px; background: var(--color-surface-alt, #f1f5f9); color: var(--color-text-main, #0f172a); font-size: 0.94rem; font-weight: 500; }
+  .service-content .service-trust-strip li { margin: 0; padding-inline-start: 1.25rem; position: relative; line-height: 1.45; }
+  .service-content .service-trust-strip li::before { content: "✓"; position: absolute; left: 0; color: var(--color-success, #047857); font-weight: 700; }
+  @media (max-width: 768px) {
+    .service-content .related-nav a,
+    .service-content .service-cross-links a { min-height: 44px; padding-block: 0.35rem; }
+  }
 </style>

@@ -73,6 +73,11 @@ try {
         assert.ok(areaNames.includes('Hermosillo') && areaNames.includes('Sonora'), 'LocalBusiness.areaServed incompleto');
         assert.ok(!areaNames.includes('México') && !areaNames.includes('América Latina'), 'LocalBusiness.areaServed no debe declarar cobertura nacional/LATAM');
         assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta enlace telefónico en Hero /');
+        const quickNav = page.locator('nav[aria-label="Servicios más solicitados en Hermosillo"]');
+        assert.equal(await quickNav.count(), 1, 'Falta navegación de accesos rápidos en Hero /');
+        for (const quickSlug of ['reparacion-de-laptops', 'reparacion-de-computadoras', 'optimizacion-de-computadoras']) {
+          assert.equal(await quickNav.locator(`a[href="/${quickSlug}/"]`).count(), 1, 'Falta acceso rápido en Hero hacia ' + quickSlug);
+        }
         for (const diagSlug of ['optimizacion-de-computadoras', 'reparacion-de-laptops', 'eliminacion-de-virus', 'recuperacion-de-datos']) {
           assert.ok(await page.locator(`#diagnostico .workbench-panel a[href="/${diagSlug}/"]`).count() >= 1, 'Falta enlace interno en Mesa de Diagnóstico hacia ' + diagSlug);
         }
@@ -90,7 +95,13 @@ try {
         }
         assert.ok(await page.locator('main a[href^="https://wa.me/526625085372"]').count() >= 1);
         assert.ok(await page.locator('main a[href="tel:+526625085372"]').count() >= 1, 'Falta enlace telefónico');
+        assert.equal(await page.locator('.service-trust-strip').count(), 1, 'Falta bloque .service-trust-strip en ' + route);
+        if (route === '/reparacion-de-laptops/') {
+          assert.ok(desc.toLowerCase().includes('batería') && desc.toLowerCase().includes('pantalla'), 'Metadescripción de laptops debe mencionar batería y pantalla');
+        }
       }
+      const pageHtml = await page.content();
+      assert.ok(!/setTimeout\s*\(\s*(?:function\s*\(\)\s*\{[^}]*|\(\)\s*=>\s*\{?[^}]*)speak\s*\(/.test(pageHtml), 'Navidad.astro no debe reproducir síntesis de voz automática mediante setTimeout en ' + route);
       if (route === '/nvda-expert/') {
         const nvdaSvc = nodes.find(n => n['@type'] === 'Service' && n.url === origin + route);
         assert.ok(nvdaSvc, 'Falta nodo Service en /nvda-expert/');
