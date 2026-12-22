@@ -636,6 +636,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
       waFallbackLink.href = waUrl;
       waFallbackLink.target = '_blank';
       waFallbackLink.rel = 'noopener noreferrer';
+      waFallbackLink.setAttribute('data-no-wa-track', '1');
       waFallbackLink.setAttribute('aria-label', 'Abrir WhatsApp manualmente con tu cotización (abre en nueva pestaña)');
       waFallbackLink.style.color = '#0b5fff';
       waFallbackLink.style.textDecoration = 'underline';

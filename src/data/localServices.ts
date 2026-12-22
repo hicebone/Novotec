@@ -49,7 +49,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Reparación de laptops en Hermosillo y Sonora",
     title: "Reparación de laptops en Hermosillo",
     seoTitle: "Reparación de Laptops en Hermosillo y Sonora | Novotec",
-    description: "¿Tu laptop no enciende, se calienta, da pantalla azul o rompió bisagras? Diagnóstico por componente en Hermosillo y cotización por WhatsApp o llamada.",
+    description: "¿Tu laptop no enciende, falla pantalla o batería, se calienta o da pantalla azul? Diagnóstico claro en Hermosillo y cotización por WhatsApp o llamada.",
     leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
@@ -66,6 +66,7 @@ export const localServices: LocalService[] = [
       "Pantalla rota, con líneas, parpadeo o sin iluminación",
       "Bisagras sueltas, carcasa abriéndose al cerrar o teclado con fallas",
       "Sobrecalentamiento, ventilador ruidoso y apagados repentinos",
+      "Batería que no carga, dura pocos minutos o presenta hinchazón en la carcasa",
       "Pantalla azul de Windows, reinicios inesperados o errores que aparecen después de unos minutos de uso"
     ],
     processSteps: [
@@ -115,6 +116,10 @@ export const localServices: LocalService[] = [
       {
         question: "¿Respaldan mis archivos antes de reparar una laptop?",
         answer: "Cuando el almacenamiento está sano y el trabajo implica riesgo o cambio de sistema, te proponemos respaldo previo acordado antes de intervenir."
+      },
+      {
+        question: "¿Cuánto tarda el diagnóstico de una laptop y ofrecen garantía?",
+        answer: "El diagnóstico inicial promedio es de 24 a 48 horas. Te entregamos un presupuesto claro por WhatsApp o llamada antes de intervenir o pedir refacciones, y los trabajos realizados cuentan con garantía por escrito conforme al alcance acordado."
       }
     ],
     relatedSlugs: [
