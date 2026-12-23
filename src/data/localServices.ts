@@ -48,8 +48,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación de laptops en Hermosillo y Sonora",
     title: "Reparación de laptops en Hermosillo",
-    seoTitle: "Reparación de Laptops en Hermosillo y Sonora | Novotec",
-    description: "¿Tu laptop no enciende, se calienta, da pantalla azul o rompió bisagras? Diagnóstico por componente en Hermosillo y cotización por WhatsApp o llamada.",
+    seoTitle: "Reparación de Laptops en Hermosillo | Diagnóstico Novotec",
+    description: "¿Tu laptop no enciende, se calienta o muestra pantalla azul? Revisamos la falla por componente en Hermosillo. Solicita diagnóstico y cotización por WhatsApp.",
     leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
@@ -113,7 +113,11 @@ export const localServices: LocalService[] = [
         answer: "Sí, es muy recomendable contar con el cargador cuando esté disponible, ya que permite descartar si el problema viene del eliminador de corriente o del equipo."
       },
       {
-        question: "¿Respaldan mis archivos antes de reparar una laptop?",
+        question: "¿Cuánto cuesta reparar una laptop en Hermosillo?",
+        answer: "El costo depende de la falla y de si requiere refacciones. Primero revisamos síntomas y componentes; te explicamos el diagnóstico y solicitamos tu autorización antes de instalar piezas. Puedes enviar el modelo y los síntomas por WhatsApp para iniciar la valoración."
+      },
+      {
+        question: "¿Respaldan mis archivos antes de reparar una laptop?", 
         answer: "Cuando el almacenamiento está sano y el trabajo implica riesgo o cambio de sistema, te proponemos respaldo previo acordado antes de intervenir."
       }
     ],
@@ -130,8 +134,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación y servicio técnico de computadoras en Hermosillo",
     title: "Reparación y servicio técnico de computadoras en Hermosillo",
-    seoTitle: "Reparación y Soporte de Computadoras en Hermosillo | Novotec",
-    description: "Servicio técnico y reparación de computadoras en Hermosillo y Sonora: atención a domicilio o con cita para fallas de encendido, pantalla azul y mantenimiento.",
+    seoTitle: "Reparación de Computadoras en Hermosillo | Novotec",
+    description: "¿Tu PC no enciende, se reinicia o muestra pantalla azul? Reparación de computadoras en Hermosillo, a domicilio según la falla o con cita. Cotiza por WhatsApp.",
     leadSummary: "Servicio técnico integral y reparación de computadoras en Hermosillo y Sonora para hogar, oficina, comercio y PC gamer, con atención a domicilio o por cita programada.",
     intro: "Los apagones súbitos, la falta de señal en el monitor o la pantalla azul en una PC de escritorio suelen deberse a fuente de poder, RAM, gráfica o polvo acumulado por el calor local. Revisamos cada componente con transparencia antes de cotizar piezas.",
     intentSection: {
@@ -194,7 +198,11 @@ export const localServices: LocalService[] = [
         answer: "Sí, en la mayoría de los casos basta con el gabinete (CPU) y su cable de corriente, salvo que sospechemos falla del monitor o periférico."
       },
       {
-        question: "¿Ofrecen servicio técnico de computadoras a domicilio en Hermosillo?",
+        question: "¿Cuánto cuesta revisar una computadora que no enciende?",
+        answer: "La cotización depende de los síntomas y las pruebas necesarias. No suponemos que la fuente de poder o la tarjeta madre estén dañadas sin revisarlas. Escríbenos el modelo, lo que ocurre al encender y si hubo alguna variación eléctrica para orientarte sobre la modalidad de atención."
+      },
+      {
+        question: "¿Ofrecen servicio técnico de computadoras a domicilio en Hermosillo?", 
         answer: "Sí. Atendemos a domicilio en Hermosillo problemas de configuración, periféricos, mantenimiento básico y valoración inicial; si el equipo requiere pruebas eléctricas prolongadas, coordinamos recepción por cita."
       }
     ],
