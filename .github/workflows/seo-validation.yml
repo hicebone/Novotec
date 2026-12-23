@@ -27,7 +27,7 @@ jobs:
           path: dist/
           retention-days: 7
       - run: npm install --no-save --package-lock=false playwright@1.65.2 @axe-core/playwright@4.10.2
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: node scripts/audit-seo.mjs
   security-audit:
     runs-on: ubuntu-24.04
