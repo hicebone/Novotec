@@ -63,6 +63,7 @@ export const localServices: LocalService[] = [
     },
     symptoms: [
       "Laptop que no enciende, no carga o tiene falso contacto en el conector",
+      "Batería que dura poco, no carga o provoca apagados al desconectar el cargador",
       "Pantalla rota, con líneas, parpadeo o sin iluminación",
       "Bisagras sueltas, carcasa abriéndose al cerrar o teclado con fallas",
       "Sobrecalentamiento, ventilador ruidoso y apagados repentinos",
@@ -115,6 +116,14 @@ export const localServices: LocalService[] = [
       {
         question: "¿Cuánto cuesta reparar una laptop en Hermosillo?",
         answer: "El costo depende de la falla y de si requiere refacciones. Primero revisamos síntomas y componentes; te explicamos el diagnóstico y solicitamos tu autorización antes de instalar piezas. Puedes enviar el modelo y los síntomas por WhatsApp para iniciar la valoración."
+      },
+      {
+        question: "¿Cuánto tarda el diagnóstico de una laptop?",
+        answer: "Depende de los síntomas, las pruebas necesarias y la disponibilidad de atención. Al conocer el modelo y la falla te indicamos un plazo estimado, sin cambiar piezas antes de tu autorización."
+      },
+      {
+        question: "¿Ofrecen garantía en la reparación de laptops?",
+        answer: "Sí. Los trabajos realizados y las refacciones instaladas cuentan con garantía por escrito conforme al alcance acordado del servicio."
       },
       {
         question: "¿Respaldan mis archivos antes de reparar una laptop?", 
