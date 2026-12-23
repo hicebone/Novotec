@@ -6,7 +6,7 @@ export interface HomeFaqItem {
 export const homeFaqs: HomeFaqItem[] = [
   {
     q: "¿Cuánto tiempo tarda la reparación de una computadora o laptop?",
-    a: "El tiempo promedio de diagnóstico inicial es de 24 a 48 horas. Mantenimientos preventivos, limpiezas internas, formateos o cambio de disco duro a unidad de estado sólido (SSD) frecuentemente quedan listos en 24 a 48 horas una vez autorizado el presupuesto y confirmada la disponibilidad de piezas cuando aplique."
+    a: "El tiempo depende del problema y de las pruebas necesarias. Al conocer los síntomas y el modelo, te indicamos la disponibilidad para diagnóstico y un plazo estimado; cualquier reparación o cambio de pieza se realiza tras tu autorización del presupuesto."
   },
   {
     q: "¿Cómo funciona la atención en Hermosillo? ¿Atienden a domicilio o con cita?",
