@@ -296,7 +296,7 @@ const fullOgImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${cleanOg}
           var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
           if (!link) return;
           var href = link.getAttribute('href') || '';
-          if (href.indexOf('wa.me/') !== -1) {
+          if (href.indexOf('wa.me/') !== -1 && link.getAttribute('data-no-wa-track') !== '1') {
             recordConversion('whatsapp_click', (link.textContent || '').trim().slice(0, 60), getServiceSlugFromElement(link));
           } else if (href.indexOf('tel:') === 0) {
             recordConversion('phone_click', 'tel', getServiceSlugFromElement(link));
