@@ -1,5 +1,5 @@
 <div id="navidad-novotec" aria-hidden="true"><div class="nieve"></div><div class="trineo">🦌 🦌 🦌 🛷🎅🎁</div></div>
-<button id="navidad-sonido" type="button" hidden>Escuchar saludo navideño</button>
+<aside id="navidad-aviso" aria-label="Saludo navideño de temporada" hidden><button id="navidad-sonido" type="button" hidden>Escuchar saludo navideño</button></aside>
 <style>
 #navidad-novotec{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
 #navidad-novotec .nieve{position:absolute;inset:0}
@@ -17,12 +17,13 @@
   // Only December 12-26, 2026, in Hermosillo time.
   var day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Hermosillo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   var scene=document.getElementById('navidad-novotec');
+  var aside=document.getElementById('navidad-aviso');
   var button=document.getElementById('navidad-sonido');
-  if(!scene||!button)return;
+  if(!scene||!aside||!button)return;
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var already=false;
   try{already=sessionStorage.getItem('novotec-navidad-2026')==='1'}catch(e){}
-  if(day<'2026-12-12'||day>'2026-12-26'||reduced||already){scene.remove();button.remove();return}
+  if(day<'2026-12-12'||day>'2026-12-26'||reduced||already){scene.remove();aside.remove();return}
   try{sessionStorage.setItem('novotec-navidad-2026','1')}catch(e){}
   var snow=scene.querySelector('.nieve');
   for(var i=0;i<35;i++){
@@ -43,12 +44,19 @@
       window.speechSynthesis.speak(u);return true;
     }catch(e){return false}
   }
-  // Browsers may disallow speech without a user gesture.
+  function removeAside(){
+    if(!aside.isConnected)return;
+    aside.remove();
+  }
+  // Solo reproducir bajo acción explícita del usuario para respetar WCAG 1.4.2 y no interferir con NVDA/TalkBack.
+  aside.hidden=false;
   button.hidden=false;
-  button.addEventListener('click',function(){if(speak()){button.hidden=true}});
-  // Best-effort automatic greeting; the accessible button remains available.
-  setTimeout(function(){if(!document.hidden)speak()},3500);
+  button.addEventListener('click',function(){speak()});
   setTimeout(function(){scene.remove()},12000);
-  setTimeout(function(){button.remove()},25000);
+  setTimeout(function(){
+    if(!button.isConnected)return;
+    if(document.activeElement!==button){removeAside()}
+    else{button.addEventListener('blur',removeAside,{once:true})}
+  },25000);
 })();
 </script>
