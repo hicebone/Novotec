@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [seo-local-fase-1]
+    branches: [main, seo-local-fase-1]
   workflow_dispatch:
 permissions:
   contents: read
