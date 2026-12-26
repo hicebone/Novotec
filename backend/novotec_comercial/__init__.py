@@ -17,6 +17,7 @@ from .server import (
 from .privacy_guard import (
     CommercialRegistryError,
     SensitiveDataError,
+    is_probable_payment_card_iin,
     passes_luhn,
     validate_no_prohibited_data,
 )
@@ -98,6 +99,7 @@ __all__ = [
     "migrate_up",
     "open_commercial_db",
     "parse_amount_to_cents",
+    "is_probable_payment_card_iin",
     "passes_luhn",
     "restore_backup",
     "update_payment",

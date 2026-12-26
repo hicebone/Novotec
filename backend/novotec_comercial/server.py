@@ -61,6 +61,7 @@ from .storage import (
     update_prospect,
     update_quote,
     update_service_order,
+    validate_iso_date,
 )
 
 SECURITY_HEADERS: dict[str, str] = {
@@ -236,33 +237,73 @@ def verify_same_origin_headers(
     origin_header: str,
     referer_header: str,
     sec_fetch_site: str = "",
+    forwarded_proto: str = "",
 ) -> bool:
-    """Verifica que Origin/Referer/Sec-Fetch-Site coincidan estrictamente con Host.
+    """Verifica que Origin/Referer/Sec-Fetch-Site coincidan estrictamente con Host y X-Forwarded-Proto.
 
-    Nota técnica W3C Fetch/HTML: cuando el documento sirve `Referrer-Policy: no-referrer`,
-    Chromium serializa `Origin: null` en envíos `<form method="post">` del mismo origen,
-    acompañado de `Sec-Fetch-Site: same-origin` (cabecera protegida por el navegador).
+    - Exige que exista al menos una cabecera de mismo origen válida (`Origin`, `Referer`
+      o `Sec-Fetch-Site: same-origin`) en toda petición POST.
+    - Si `X-Forwarded-Proto` está presente (ej. `https` inyectado por Nginx en stats.novotec.mx),
+      exige que el esquema de `Origin` o `Referer` coincida estrictamente con dicho protocolo.
+    - Nota técnica W3C Fetch/HTML: cuando el documento sirve `Referrer-Policy: no-referrer`,
+      Chromium serializa `Origin: null` en envíos `<form method="post">` del mismo origen,
+      acompañado de `Sec-Fetch-Site: same-origin` (cabecera protegida por el navegador).
     """
     host = (host_header or "").strip().lower()
     if not host:
         return False
+    proto = (forwarded_proto or "").split(",")[0].strip().lower()
+    if proto and proto not in ("http", "https"):
+        return False
     sfs = (sec_fetch_site or "").strip().lower()
     if sfs and sfs not in ("same-origin", "none"):
         return False
+
     if origin_header:
         raw_origin = origin_header.strip()
         if raw_origin.lower() == "null":
             return sfs == "same-origin"
         parsed = urlparse(raw_origin)
-        if parsed.scheme not in ("http", "https") or parsed.netloc.lower() != host:
+        scheme = parsed.scheme.lower()
+        if scheme not in ("http", "https") or parsed.netloc.lower() != host:
+            return False
+        if proto and scheme != proto:
             return False
         return True
+
     if referer_header:
         parsed_ref = urlparse(referer_header.strip())
-        if parsed_ref.scheme not in ("http", "https") or parsed_ref.netloc.lower() != host:
+        ref_scheme = parsed_ref.scheme.lower()
+        if ref_scheme not in ("http", "https") or parsed_ref.netloc.lower() != host:
+            return False
+        if proto and ref_scheme != proto:
             return False
         return True
-    return True
+
+    return sfs == "same-origin"
+
+
+def _extract_safe_filters(data: dict[str, str], query_string: str) -> tuple[str | None, str | None, str | None]:
+    """Extrae y valida de forma segura los filtros activos (desde, hasta, servicio) para preservarlos tras POST."""
+    qs = parse_qs(query_string, keep_blank_values=False)
+    raw_from = (data.get("filter_desde") or qs.get("desde", [""])[0]).strip()
+    raw_to = (data.get("filter_hasta") or qs.get("hasta", [""])[0]).strip()
+    raw_srv = (data.get("filter_servicio") or qs.get("servicio", [""])[0]).strip()
+
+    clean_from: str | None = None
+    clean_to: str | None = None
+    clean_srv: str | None = None
+    if raw_from:
+        with contextlib.suppress(ValidationError):
+            clean_from = validate_iso_date(raw_from, "date_from", "Fecha inicial")
+    if raw_to:
+        with contextlib.suppress(ValidationError):
+            clean_to = validate_iso_date(raw_to, "date_to", "Fecha final")
+    if clean_from and clean_to and clean_from > clean_to:
+        clean_from, clean_to = None, None
+    if raw_srv and raw_srv in OFFICIAL_SERVICES:
+        clean_srv = raw_srv
+    return clean_from, clean_to, clean_srv
 
 
 def _read_optional_web_summary(seo_db_path: Path | None, date_from: str | None, date_to: str | None) -> dict[str, int] | None:
@@ -542,6 +583,77 @@ def render_commercial_section_fragment(
             )
         )
 
+        filter_hidden_inputs = ""
+        if date_from:
+            filter_hidden_inputs += f'<input type="hidden" name="filter_desde" value="{_esc(date_from)}">'
+        if date_to:
+            filter_hidden_inputs += f'<input type="hidden" name="filter_hasta" value="{_esc(date_to)}">'
+        if service_slug and service_slug != "todos":
+            filter_hidden_inputs += f'<input type="hidden" name="filter_servicio" value="{_esc(service_slug)}">'
+
+        cot_prospect_field_html = (
+            f"""
+          <div class="field">
+            <label for="cot-prospect_id">Prospecto asociado (asociación fija del expediente)</label>
+            <input type="hidden" name="prospect_id" value="{edit_quote['prospect_id']}">
+            <select id="cot-prospect_id" disabled aria-describedby="cot-prospect-fixed-note">
+              {pros_options}
+            </select>
+            <span id="cot-prospect-fixed-note" class="field-help">Asociación fija del expediente; para otro prospecto registra una nueva cotización.</span>
+          </div>"""
+            if edit_quote
+            else f"""
+          <div class="field">
+            <label for="cot-prospect_id">Prospecto asociado (obligatorio)</label>
+            <select id="cot-prospect_id" name="prospect_id" required{_aria_attrs('cot-prospect_id')}>
+              {pros_options}
+            </select>
+            {_field_err_html('cot-prospect_id')}
+          </div>"""
+        )
+
+        ord_prospect_field_html = (
+            f"""
+          <div class="field">
+            <label for="ord-prospect_id">Cliente / Prospecto (asociación fija del expediente)</label>
+            <input type="hidden" name="prospect_id" value="{edit_order['prospect_id']}">
+            <select id="ord-prospect_id" disabled aria-describedby="ord-prospect-fixed-note">
+              {ord_pros_options}
+            </select>
+            <span id="ord-prospect-fixed-note" class="field-help">Asociación fija del expediente; el cliente titular de la orden no cambia.</span>
+          </div>"""
+            if edit_order
+            else f"""
+          <div class="field">
+            <label for="ord-prospect_id">Cliente / Prospecto (obligatorio)</label>
+            <select id="ord-prospect_id" name="prospect_id" required{_aria_attrs('ord-prospect_id')}>
+              {ord_pros_options}
+            </select>
+            {_field_err_html('ord-prospect_id')}
+          </div>"""
+        )
+
+        ing_order_field_html = (
+            f"""
+          <div class="field">
+            <label for="ing-service_order_id">Orden de servicio vinculada (asociación fija del expediente)</label>
+            <input type="hidden" name="service_order_id" value="{edit_payment['service_order_id']}">
+            <select id="ing-service_order_id" disabled aria-describedby="ing-order-fixed-note">
+              {order_options}
+            </select>
+            <span id="ing-order-fixed-note" class="field-help">Asociación fija del expediente; la orden vinculada a este ingreso no cambia.</span>
+          </div>"""
+            if edit_payment
+            else f"""
+          <div class="field">
+            <label for="ing-service_order_id">Orden de servicio vinculada (obligatorio)</label>
+            <select id="ing-service_order_id" name="service_order_id" required{_aria_attrs('ing-service_order_id')}>
+              {order_options}
+            </select>
+            {_field_err_html('ing-service_order_id')}
+          </div>"""
+        )
+
         forms_section_html = f"""
     <section aria-labelledby="operacion-forms-title">
       <h2 id="operacion-forms-title">Registro y actualización de operaciones comerciales</h2>
@@ -552,6 +664,7 @@ def render_commercial_section_fragment(
         <form id="form-prospecto" class="panel-form" method="post" action="{_esc(action_base)}/prospectos">
           <h3>{'Actualizar prospecto ' + _esc(edit_prospect['prospect_code']) if edit_prospect else '1. Registrar prospecto'}</h3>
           <input type="hidden" name="csrf_token" value="{_esc(csrf_token)}">
+          {filter_hidden_inputs}
           {pros_hidden_id}
 
           <div class="field">
@@ -613,15 +726,9 @@ def render_commercial_section_fragment(
         <form id="form-cotizacion" class="panel-form" method="post" action="{_esc(action_base)}/cotizaciones">
           <h3>{'Actualizar cotización ' + _esc(edit_quote['quote_code']) if edit_quote else '2. Registrar cotización'}</h3>
           <input type="hidden" name="csrf_token" value="{_esc(csrf_token)}">
+          {filter_hidden_inputs}
           {cot_hidden_id}
-
-          <div class="field">
-            <label for="cot-prospect_id">Prospecto asociado (obligatorio)</label>
-            <select id="cot-prospect_id" name="prospect_id" required{_aria_attrs('cot-prospect_id')}>
-              {pros_options}
-            </select>
-            {_field_err_html('cot-prospect_id')}
-          </div>
+          {cot_prospect_field_html}
 
           <div class="field">
             <label for="cot-diagnosis">Diagnóstico preliminar o técnico (obligatorio)</label>
@@ -666,15 +773,9 @@ def render_commercial_section_fragment(
         <form id="form-orden" class="panel-form" method="post" action="{_esc(action_base)}/ordenes">
           <h3>{'Actualizar orden ' + _esc(edit_order['order_code']) if edit_order else '3. Crear orden de servicio'}</h3>
           <input type="hidden" name="csrf_token" value="{_esc(csrf_token)}">
+          {filter_hidden_inputs}
           {ord_hidden_id}
-
-          <div class="field">
-            <label for="ord-prospect_id">Cliente / Prospecto (obligatorio)</label>
-            <select id="ord-prospect_id" name="prospect_id" required{_aria_attrs('ord-prospect_id')}>
-              {ord_pros_options}
-            </select>
-            {_field_err_html('ord-prospect_id')}
-          </div>
+          {ord_prospect_field_html}
 
           <div class="field">
             <label for="ord-quote_id">Cotización vinculada (opcional)</label>
@@ -747,15 +848,9 @@ def render_commercial_section_fragment(
         <form id="form-ingreso" class="panel-form" method="post" action="{_esc(action_base)}/ingresos">
           <h3>{'Actualizar ingreso ' + _esc(edit_payment['payment_code']) if edit_payment else '4. Registrar ingreso'}</h3>
           <input type="hidden" name="csrf_token" value="{_esc(csrf_token)}">
+          {filter_hidden_inputs}
           {ing_hidden_id}
-
-          <div class="field">
-            <label for="ing-service_order_id">Orden de servicio vinculada (obligatorio)</label>
-            <select id="ing-service_order_id" name="service_order_id" required{_aria_attrs('ing-service_order_id')}>
-              {order_options}
-            </select>
-            {_field_err_html('ing-service_order_id')}
-          </div>
+          {ing_order_field_html}
 
           <div class="field">
             <label for="ing-amount_mxn">Monto cobrado en MXN (obligatorio)</label>
@@ -929,6 +1024,12 @@ def render_commercial_section_fragment(
       <p>Filtro activo: <strong>{_esc(indicators['filters']['service_label'])}</strong>
          · Desde: <strong>{_esc(indicators['filters']['date_from'] or 'Inicio histórico')}</strong>
          · Hasta: <strong>{_esc(indicators['filters']['date_to'] or 'Actualidad')}</strong>.</p>
+      <p class="note" role="note">
+        <strong>Criterio temporal por indicador:</strong> prospectos por fecha de contacto; cotizaciones por fecha de emisión;
+        servicios en proceso o terminados por fecha de recepción; servicios entregados por fecha de entrega; ingresos cobrados
+        por fecha de cobro (estados parcial o pagado); y conversiones comerciales verificadas por prospectos únicos con al menos
+        un hito comercial verificado dentro del periodo filtrado.
+      </p>
       <dl class="cards" id="kpi-cards">
         <div class="card"><dt>1. Prospectos registrados</dt><dd id="kpi-prospects">{indicators['prospects_registered']}</dd></div>
         <div class="card"><dt>2. Cotizaciones generadas</dt><dd id="kpi-quotes-gen">{indicators['quotes_generated']}</dd></div>
@@ -1078,6 +1179,12 @@ def render_commercial_panel(
     cur_7d = ' aria-current="page"' if periodo == "7d" else ""
     cur_30d = ' aria-current="page"' if periodo == "30d" else ""
     cur_todo = ' aria-current="page"' if (not periodo or periodo == "todo") and not date_from and not date_to else ""
+    base_title = "Gestión Comercial Privada e Indicadores (Fase 6) | Novotec Hermosillo"
+    page_title = (
+        f"Error en formulario: {base_title}"
+        if (error_info and error_info.get("message"))
+        else base_title
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="es-MX">
@@ -1085,7 +1192,7 @@ def render_commercial_panel(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gestión Comercial Privada e Indicadores (Fase 6) | Novotec Hermosillo</title>
+  <title>{_esc(page_title)}</title>
   <style>
     *, *::before, *::after {{ box-sizing: border-box; }}
     body {{
@@ -1254,6 +1361,14 @@ def render_commercial_panel(
     .field textarea[aria-invalid="true"] {{
       border-color: #991b1b;
       background: #fef2f2;
+    }}
+    .field input:disabled,
+    .field select:disabled,
+    .field textarea:disabled {{
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #64748b;
+      cursor: not-allowed;
     }}
     .field-help {{
       display: block;
@@ -1493,9 +1608,11 @@ def make_commercial_handler(
                 send_body=send_body,
             )
 
-        def _authenticate(self, *, send_body: bool = True) -> AuthenticatedUser | None:
+        def _authenticate(self, *, send_body: bool = True, drain_on_fail: bool = False) -> AuthenticatedUser | None:
             client_key = self._client_key()
             if not req_lim.allow(f"req:{client_key}"):
+                if drain_on_fail:
+                    self._drain_bounded_body()
                 self._send_json(
                     429,
                     {"error": "rate_limited", "message": "Demasiadas solicitudes. Intenta más tarde."},
@@ -1506,6 +1623,8 @@ def make_commercial_handler(
 
             user = auth_config.authenticate_basic_header(self.headers.get("Authorization", ""))
             if user is None:
+                if drain_on_fail:
+                    self._drain_bounded_body()
                 if not fail_lim.allow(f"authfail:{client_key}"):
                     self._send_json(
                         429,
@@ -1654,12 +1773,20 @@ def make_commercial_handler(
             flat_form = {k: (vals[0] if vals else "") for k, vals in parsed_form.items()}
             return flat_form, False
 
+        def _drain_bounded_body(self) -> None:
+            """Drena cuerpos pequeños (<= 64 KiB) antes de respuestas de rechazo temprano para evitar TCP RST."""
+            with contextlib.suppress(Exception):
+                length = int(self.headers.get("Content-Length", "0"))
+                if 0 < length <= 65536:
+                    _ = self.rfile.read(length)
+
         def do_POST(self) -> None:
-            user = self._authenticate(send_body=True)
+            user = self._authenticate(send_body=True, drain_on_fail=True)
             if user is None:
                 return
 
             if not user.can_write:
+                self._drain_bounded_body()
                 self._send_json(
                     403,
                     {
@@ -1674,7 +1801,9 @@ def make_commercial_handler(
                 self.headers.get("Origin", ""),
                 self.headers.get("Referer", ""),
                 self.headers.get("Sec-Fetch-Site", ""),
+                self.headers.get("X-Forwarded-Proto", ""),
             ):
+                self._drain_bounded_body()
                 self._send_json(
                     403,
                     {
@@ -1701,7 +1830,8 @@ def make_commercial_handler(
                 )
                 return
 
-            route_path = urlparse(self.path).path.rstrip("/")
+            parsed_url = urlparse(self.path)
+            route_path = parsed_url.path.rstrip("/")
             route_map = {
                 "/comercial/prospectos": "prospect",
                 "/comercial/cotizaciones": "quote",
@@ -1713,6 +1843,8 @@ def make_commercial_handler(
                 self._send_json(404, {"error": "not_found"})
                 return
 
+            f_desde, f_hasta, f_servicio = _extract_safe_filters(data, parsed_url.query)
+
             with contextlib.closing(open_commercial_db(comm_db, auto_migrate=False)) as conn:
                 try:
                     record, ok_code, is_created = self._dispatch_mutation(
@@ -1721,8 +1853,15 @@ def make_commercial_handler(
                     if wants_json:
                         self._send_json(201 if is_created else 200, {"status": ok_code, "record": record})
                         return
+                    redir_params: list[tuple[str, str]] = [("ok", ok_code)]
+                    if f_desde:
+                        redir_params.append(("desde", f_desde))
+                    if f_hasta:
+                        redir_params.append(("hasta", f_hasta))
+                    if f_servicio:
+                        redir_params.append(("servicio", f_servicio))
                     self.send_response(303)
-                    self.send_header("Location", f"/comercial?ok={ok_code}")
+                    self.send_header("Location", f"/comercial?{urlencode(redir_params)}")
                     self._apply_security_headers()
                     self.end_headers()
                     return
@@ -1761,15 +1900,31 @@ def make_commercial_handler(
                     )
                     return
 
+                post_edit_targets: dict[str, int] = {}
+                for id_field, target_key in (
+                    ("prospect_id", "prospect"),
+                    ("quote_id", "quote"),
+                    ("order_id", "order"),
+                    ("payment_id", "payment"),
+                ):
+                    if form_kind == target_key:
+                        raw_eid = data.get(id_field, "").strip()
+                        if raw_eid.isdigit():
+                            post_edit_targets[target_key] = int(raw_eid)
+
                 safe_values.pop("csrf_token", None)
                 html_field_id = _FORM_FIELD_ID_MAP.get(
                     (form_kind, err_field_name), _DEFAULT_FORM_FIRST_FIELD[form_kind]
                 )
                 fresh_csrf = generate_csrf_token(auth_config.csrf_secret, user.username)
+                web_sum = _read_optional_web_summary(opt_seo_db, f_desde, f_hasta)
                 doc = render_commercial_panel(
                     conn,
                     user=user,
                     csrf_token=fresh_csrf,
+                    date_from=f_desde,
+                    date_to=f_hasta,
+                    service_slug=f_servicio,
                     action_base="/comercial",
                     error_info={
                         "form": form_kind,
@@ -1777,6 +1932,8 @@ def make_commercial_handler(
                         "message": err_msg,
                     },
                     form_values=safe_values,
+                    edit_targets=post_edit_targets,
+                    web_summary=web_sum,
                 )
                 self._send_html(status, doc)
 
@@ -1822,7 +1979,7 @@ def make_commercial_handler(
             if form_kind == "quote":
                 qid = data.get("quote_id", "").strip()
                 raw_pid = data.get("prospect_id", "").strip()
-                if not raw_pid.isdigit():
+                if not qid and not raw_pid.isdigit():
                     raise ValidationError("Selecciona un prospecto válido para la cotización.", field="prospect_id")
                 if qid:
                     if not qid.isdigit():
@@ -1867,11 +2024,13 @@ def make_commercial_handler(
                     rec = update_service_order(
                         conn,
                         int(oid),
+                        quote_id=parsed_qid,
                         service_slug=data.get("service_slug") or None,
                         equipment=data.get("equipment", ""),
                         reported_issue=data.get("reported_issue", ""),
                         technical_diagnosis=data.get("technical_diagnosis", ""),
                         work_performed=data.get("work_performed", ""),
+                        received_date=data.get("received_date") or None,
                         status=data.get("status", "en_proceso"),
                         delivered_date=data.get("delivered_date", ""),
                         actor=actor,

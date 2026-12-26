@@ -195,6 +195,7 @@ try {
     await submitAndWait(page, '#form-prospecto button[type="submit"]');
 
     assert.equal(await page.locator('[role="alert"]').count(), 1, 'Debe existir exactamente 1 elemento role="alert"');
+    assert.ok((await page.title()).startsWith('Error en formulario: '), 'El <title> debe anunciar Error en formulario');
     assert.equal(await page.locator('#pros-notes').getAttribute('aria-invalid'), 'true');
     assert.equal(await page.locator('#pros-notes').inputValue(), '', 'No debe reflejar el secreto prohibido');
     await assertHeadingHierarchy(page, 'estado de error accesible');
@@ -270,6 +271,29 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await assertZeroAxeViolations(page, 'panel con datos cargados (móvil 390x844)');
     await assertInteractiveTouchTargets(page, 'panel con datos cargados (móvil 390x844)');
+
+    // 4g. Modo edición SSR, preservación de edit_targets ante error 400 y preservación de filtros en 303
+    await submitAndWait(page, 'a.table-action[href*="editar_orden="]');
+    assert.match((await page.locator('#form-orden h3').textContent()) || '', /^Actualizar orden OS-/);
+    assert.equal(await page.locator('#ord-prospect_id').isDisabled(), true, '#ord-prospect_id debe estar disabled al editar');
+    await assertZeroAxeViolations(page, 'modo edición orden SSR (móvil 390x844)');
+
+    // Provocar error 400 durante actualización (entregado sin fecha de entrega)
+    await page.locator('#ord-delivered_date').fill('');
+    await submitAndWait(page, '#form-orden button[type="submit"]');
+    assert.ok((await page.title()).startsWith('Error en formulario: '));
+    assert.match((await page.locator('#form-orden h3').textContent()) || '', /^Actualizar orden OS-/, 'Debe conservar encabezado Actualizar orden tras error 400');
+    assert.equal(await page.locator('#ord-prospect_id').isDisabled(), true);
+    await assertZeroAxeViolations(page, 'error 400 en modo edición SSR');
+
+    // Corregir y confirmar que el redirect 303 preserva los filtros activos
+    await page.locator('#ord-delivered_date').fill('2026-12-26');
+    await submitAndWait(page, '#form-orden button[type="submit"]');
+    const finalUrl = new URL(page.url());
+    assert.equal(finalUrl.searchParams.get('ok'), 'order_updated');
+    assert.equal(finalUrl.searchParams.get('desde'), '2026-12-26');
+    assert.equal(finalUrl.searchParams.get('hasta'), '2026-12-26');
+    assert.equal(finalUrl.searchParams.get('servicio'), 'reparacion-de-laptops');
 
     await adminCtx.close();
   }

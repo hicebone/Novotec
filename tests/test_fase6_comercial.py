@@ -248,28 +248,39 @@ class TestPrivacyGuardAndStorage(unittest.TestCase):
             )
 
     def test_privacy_guard_blocks_passwords_cards_and_clabe(self) -> None:
-        # Construir una secuencia sintetica de prueba Luhn de 16 digitos en tiempo de ejecucion
-        prefix15 = "400000000000002"
-        check_digit = next(
-            str(d) for d in range(10) if nc.passes_luhn(prefix15 + str(d))
+        # Construir secuencias sinteticas Luhn en tiempo de ejecucion (Visa 16 y Amex 15)
+        prefix15_visa = "400000000000002"
+        cd_visa = next(
+            str(d) for d in range(10) if nc.passes_luhn(prefix15_visa + str(d))
         )
-        synthetic_luhn_spaced = f"4000 0000 0000 002{check_digit}"
+        synthetic_visa_spaced = f"4000 0000 0000 002{cd_visa}"
+
+        prefix14_amex = "37828224631000"
+        cd_amex = next(
+            str(d) for d in range(10) if nc.passes_luhn(prefix14_amex + str(d))
+        )
+        synthetic_amex = f"{prefix14_amex}{cd_amex}"
         synthetic_clabe = "000" + ("1" * 15)  # 18 digitos continuos sinteticos
 
         forbidden_samples = [
             "Cliente dejo contraseña: NoGuardar123",
             "password=SecretoEquipo",
+            "clave: MiPassword2026",
+            "pass: MiPassword2026",
+            "pwd: MiPassword2026",
+            "contra: MiPassword2026",
             "PIN de inicio 4589",
-            "clave windows del usuario",
-            "clave bios configurada",
+            "clave windows: Sol2026",
+            "clave bios #9988",
             "BitLocker: 111111-222222",
-            "pass de equipo anotado",
-            f"Tarjeta {synthetic_luhn_spaced}",
+            "pass de equipo: 1234",
+            f"Tarjeta Visa {synthetic_visa_spaced}",
+            f"Tarjeta Amex {synthetic_amex}",
             f"Deposito desde CLABE {synthetic_clabe}",
             "Codigo CVV 999",
         ]
         for sample in forbidden_samples:
-            with self.subTest(sample=sample):
+            with self.subTest(blocked_sample=sample):
                 with self.assertRaises(nc.SensitiveDataError):
                     nc.create_prospect(
                         self.conn,
@@ -280,6 +291,26 @@ class TestPrivacyGuardAndStorage(unittest.TestCase):
                         origin="whatsapp",
                         notes=sample,
                     )
+
+        # Falsos positivos operativos legitimos que NO deben bloquearse (prosa Windows + IMEIs Luhn de 15 digitos)
+        allowed_samples = [
+            "Instalación limpia sin clave de Windows",
+            "Cliente cuenta con clave de Windows digital en BIOS",
+            "ThinkPad X1 LTE IMEI 490154203237518",
+            "Modem WWAN LTE TAC 356938035643809",
+        ]
+        for idx, allowed_note in enumerate(allowed_samples, start=1):
+            with self.subTest(allowed_sample=allowed_note):
+                rec = nc.create_prospect(
+                    self.conn,
+                    full_name=f"Cliente Legitimo {idx}",
+                    contact=f"66200090{idx:02d}",
+                    service_slug="instalacion-de-windows",
+                    contact_date="2026-12-26",
+                    origin="whatsapp",
+                    notes=allowed_note,
+                )
+                self.assertEqual(rec["notes"], allowed_note)
 
     def test_protects_foreign_seo_database_byte_for_byte(self) -> None:
         fake_seo_db = self.tmp_dir / "novotec_seo.db"
@@ -472,6 +503,45 @@ class TestPrivacyGuardAndStorage(unittest.TestCase):
         self.assertEqual(f_kpis["verified_conversions"], 1)
         self.assertEqual(len(f_kpis["by_origin"]), 1)
         self.assertEqual(f_kpis["by_origin"][0]["origin"], "whatsapp")
+        self.assertIn("methodology", f_kpis)
+
+        # Coherencia temporal estricta (P2-1): una orden recibida en nov y entregada en dic
+        # no debe inflar verified_conversions al filtrar nov si en nov ya no esta en_proceso/terminada ni tiene pagos/cotizaciones
+        p5 = nc.create_prospect(
+            self.conn,
+            full_name="Prospecto Noviembre Entregado Diciembre",
+            contact="6620000105",
+            service_slug="recuperacion-de-datos",
+            contact_date="2026-11-28",
+            origin="telefono",
+        )
+        nc.create_service_order(
+            self.conn,
+            prospect_id=p5["id"],
+            equipment="Disco Externo Sintetico 2TB",
+            reported_issue="Particion RAW sin formato",
+            received_date="2026-11-28",
+            status="entregado",
+            delivered_date="2026-12-03",
+        )
+        nov_kpis = nc.get_commercial_indicators(
+            self.conn,
+            date_from="2026-11-01",
+            date_to="2026-11-30",
+            service_slug="recuperacion-de-datos",
+        )
+        self.assertEqual(nov_kpis["prospects_registered"], 1)
+        self.assertEqual(nov_kpis["services_delivered"], 0)
+        self.assertEqual(nov_kpis["verified_conversions"], 0)
+
+        dec_rec_kpis = nc.get_commercial_indicators(
+            self.conn,
+            date_from="2026-12-01",
+            date_to="2026-12-10",
+            service_slug="recuperacion-de-datos",
+        )
+        self.assertEqual(dec_rec_kpis["services_delivered"], 1)
+        self.assertEqual(dec_rec_kpis["verified_conversions"], 1)
 
     def test_reversible_migrations_backup_and_restore_cli(self) -> None:
         # Probar migraciones reversibles hacia abajo y hacia arriba
@@ -671,7 +741,75 @@ class TestCommercialHttpServerSecurity(unittest.TestCase):
         )
         self.assertEqual(st_bad_origin, 403)
 
-        # 7) Admin POST con dato prohibido (password:) -> 400 y NO refleja el secreto en HTML
+        # 6b) Admin POST sin ninguna cabecera Origin / Referer / Sec-Fetch-Site -> 403
+        st_missing_origin, _, _ = self._request(
+            "POST",
+            "/comercial/prospectos",
+            headers={
+                **admin_hdr,
+                "X-CSRF-Token": csrf_token,
+                "Content-Type": "application/json",
+            },
+            body=json.dumps(
+                {
+                    "full_name": "Sin Cabeceras Origen",
+                    "contact": "6620000776",
+                    "service_slug": "redes-wifi",
+                    "contact_date": "2026-12-26",
+                    "origin": "whatsapp",
+                }
+            ).encode("utf-8"),
+        )
+        self.assertEqual(st_missing_origin, 403)
+
+        # 6c) X-Forwarded-Proto: https con Origin degradado http:// -> 403; con https:// -> 201
+        st_proto_downgrade, _, _ = self._request(
+            "POST",
+            "/comercial/prospectos",
+            headers={
+                **admin_hdr,
+                "Host": "stats.novotec.mx",
+                "X-Forwarded-Proto": "https",
+                "Origin": "http://stats.novotec.mx",
+                "X-CSRF-Token": csrf_token,
+                "Content-Type": "application/json",
+            },
+            body=json.dumps(
+                {
+                    "full_name": "Downgrade Scheme",
+                    "contact": "6620000775",
+                    "service_slug": "redes-wifi",
+                    "contact_date": "2026-12-26",
+                    "origin": "whatsapp",
+                }
+            ).encode("utf-8"),
+        )
+        self.assertEqual(st_proto_downgrade, 403)
+
+        st_proto_ok, _, _ = self._request(
+            "POST",
+            "/comercial/prospectos",
+            headers={
+                **admin_hdr,
+                "Host": "stats.novotec.mx",
+                "X-Forwarded-Proto": "https",
+                "Origin": "https://stats.novotec.mx",
+                "X-CSRF-Token": csrf_token,
+                "Content-Type": "application/json",
+            },
+            body=json.dumps(
+                {
+                    "full_name": "HTTPS Scheme Coherente",
+                    "contact": "6620000774",
+                    "service_slug": "redes-wifi",
+                    "contact_date": "2026-12-26",
+                    "origin": "whatsapp",
+                }
+            ).encode("utf-8"),
+        )
+        self.assertEqual(st_proto_ok, 201)
+
+        # 7) Admin POST con dato prohibido (password:) -> 400, prefijo Error en <title> y NO refleja secreto
         bad_secret_body = urlencode(
             {
                 "csrf_token": csrf_token,
@@ -686,11 +824,17 @@ class TestCommercialHttpServerSecurity(unittest.TestCase):
         st_sec, _, sec_html = self._request(
             "POST",
             "/comercial/prospectos",
-            headers={**admin_hdr, "Content-Type": "application/x-www-form-urlencoded"},
+            headers={
+                **admin_hdr,
+                "Origin": f"http://127.0.0.1:{self.port}",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
             body=bad_secret_body,
         )
         self.assertEqual(st_sec, 400)
-        self.assertNotIn("ClaveProhibidaNoReflejar99", sec_html.decode("utf-8"))
+        sec_doc = sec_html.decode("utf-8")
+        self.assertNotIn("ClaveProhibidaNoReflejar99", sec_doc)
+        self.assertIn("<title>Error en formulario: ", sec_doc)
 
         # 8) Admin POST valido -> 303 See Other (SSR) y duplicado posterior -> 409 Conflict
         valid_form = urlencode(
@@ -833,6 +977,122 @@ class TestCommercialHttpServerSecurity(unittest.TestCase):
             srv2.shutdown()
             srv2.server_close()
             t2.join(timeout=3)
+
+    def test_ssr_edit_mode_coherence_error_title_and_filter_preservation(self) -> None:
+        admin_hdr = {"Authorization": _basic_auth_header(self.admin_user, self.admin_pass)}
+        origin_hdr = {"Origin": f"http://127.0.0.1:{self.port}"}
+
+        with contextlib.closing(nc.open_commercial_db(self.db_path, auto_migrate=False)) as conn:
+            pr = nc.create_prospect(
+                conn,
+                full_name="Cliente Edicion SSR",
+                contact="6620000611",
+                service_slug="reparacion-de-laptops",
+                contact_date="2026-12-26",
+                origin="whatsapp",
+            )
+            qt = nc.create_quote(
+                conn,
+                prospect_id=pr["id"],
+                diagnosis="Bisagra izquierda fracturada",
+                concept="Reconstruccion de anclaje de bisagra",
+                amount_mxn="700.00",
+                quote_date="2026-12-26",
+                acceptance_status="aceptada",
+            )
+            od = nc.create_service_order(
+                conn,
+                prospect_id=pr["id"],
+                quote_id=qt["id"],
+                equipment="Laptop Sintetica Edicion 14",
+                reported_issue="Carcasa se abre al levantar pantalla",
+                received_date="2026-12-26",
+                status="en_proceso",
+            )
+
+        # 1) GET en modo edicion con filtros activos: prospect_id deshabilitado + hidden + h3 Actualizar
+        edit_url = (
+            f"/comercial?desde=2026-12-25&hasta=2026-12-26&servicio=reparacion-de-laptops"
+            f"&editar_orden={od['id']}"
+        )
+        st_get, _, raw_get = self._request("GET", edit_url, headers=admin_hdr)
+        self.assertEqual(st_get, 200)
+        doc_get = raw_get.decode("utf-8")
+        self.assertIn(f"<h3>Actualizar orden {od['order_code']}</h3>", doc_get)
+        self.assertIn('id="ord-prospect_id" disabled', doc_get)
+        self.assertIn('name="filter_desde" value="2026-12-25"', doc_get)
+        csrf = re.search(r'name="csrf_token"\s+value="([^"]+)"', doc_get).group(1)
+
+        # 2) POST de actualizacion con error 400 (entregado sin fecha de entrega):
+        #    DEBE conservar h3 "Actualizar orden ...", select disabled, filtros y prefijo en <title>
+        err_update_body = urlencode(
+            {
+                "csrf_token": csrf,
+                "order_id": str(od["id"]),
+                "prospect_id": str(pr["id"]),
+                "quote_id": str(qt["id"]),
+                "service_slug": "reparacion-de-laptops",
+                "equipment": "Laptop Sintetica Edicion 14",
+                "reported_issue": "Carcasa se abre al levantar pantalla",
+                "received_date": "2026-12-26",
+                "status": "entregado",
+                "delivered_date": "",
+                "filter_desde": "2026-12-25",
+                "filter_hasta": "2026-12-26",
+                "filter_servicio": "reparacion-de-laptops",
+            }
+        ).encode("utf-8")
+        st_err, _, raw_err = self._request(
+            "POST",
+            "/comercial/ordenes",
+            headers={**admin_hdr, **origin_hdr, "Content-Type": "application/x-www-form-urlencoded"},
+            body=err_update_body,
+        )
+        self.assertEqual(st_err, 400)
+        doc_err = raw_err.decode("utf-8")
+        self.assertIn("<title>Error en formulario: ", doc_err)
+        self.assertIn(f"<h3>Actualizar orden {od['order_code']}</h3>", doc_err)
+        self.assertNotIn("<h3>3. Crear orden de servicio</h3>", doc_err)
+        self.assertIn('id="ord-prospect_id" disabled', doc_err)
+        csrf2 = re.search(r'name="csrf_token"\s+value="([^"]+)"', doc_err).group(1)
+
+        # 3) POST de actualizacion valido (actualizando tambien received_date y delivered_date):
+        #    DEBE redirigir 303 conservando los filtros activos en Location
+        ok_update_body = urlencode(
+            {
+                "csrf_token": csrf2,
+                "order_id": str(od["id"]),
+                "prospect_id": str(pr["id"]),
+                "quote_id": str(qt["id"]),
+                "service_slug": "reparacion-de-laptops",
+                "equipment": "Laptop Sintetica Edicion 14",
+                "reported_issue": "Carcasa se abre al levantar pantalla",
+                "technical_diagnosis": "Postes de laton desprendidos",
+                "work_performed": "Reconstruccion estructural y ajuste de par de bisagra",
+                "received_date": "2026-12-25",
+                "status": "entregado",
+                "delivered_date": "2026-12-26",
+                "filter_desde": "2026-12-25",
+                "filter_hasta": "2026-12-26",
+                "filter_servicio": "reparacion-de-laptops",
+            }
+        ).encode("utf-8")
+        st_ok, hdrs_ok, _ = self._request(
+            "POST",
+            "/comercial/ordenes",
+            headers={**admin_hdr, **origin_hdr, "Content-Type": "application/x-www-form-urlencoded"},
+            body=ok_update_body,
+        )
+        self.assertEqual(st_ok, 303)
+        self.assertEqual(
+            hdrs_ok.get("location"),
+            "/comercial?ok=order_updated&desde=2026-12-25&hasta=2026-12-26&servicio=reparacion-de-laptops",
+        )
+        with contextlib.closing(nc.open_commercial_db(self.db_path, auto_migrate=False)) as conn:
+            updated_od = nc.get_service_order(conn, od["id"])
+            self.assertEqual(updated_od["received_date"], "2026-12-25")
+            self.assertEqual(updated_od["delivered_date"], "2026-12-26")
+            self.assertEqual(updated_od["status"], "entregado")
 
 
 if __name__ == "__main__":

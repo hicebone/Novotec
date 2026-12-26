@@ -1231,20 +1231,41 @@ def create_service_order(
     return get_service_order(conn, new_id)
 
 
+_UNSET: Any = object()
+
+
 def update_service_order(
     conn: sqlite3.Connection,
     order_id: int,
     *,
+    quote_id: Any = _UNSET,
     service_slug: str | None = None,
     equipment: str | None = None,
     reported_issue: str | None = None,
     technical_diagnosis: str | None = None,
     work_performed: str | None = None,
+    received_date: str | None = None,
     status: str | None = None,
     delivered_date: str | None = None,
     actor: str = "system",
 ) -> dict[str, Any]:
     current = get_service_order(conn, order_id)
+    if quote_id is _UNSET:
+        new_quote_id = current["quote_id"]
+    elif quote_id is None or str(quote_id).strip() == "":
+        new_quote_id = None
+    else:
+        raw_q = str(quote_id).strip()
+        if not raw_q.isdigit():
+            raise ValidationError("Identificador de cotización inválido.", field="quote_id")
+        quote_obj = get_quote(conn, int(raw_q))
+        if int(quote_obj["prospect_id"]) != int(current["prospect_id"]):
+            raise ValidationError(
+                "La cotización seleccionada pertenece a un prospecto distinto.",
+                field="quote_id",
+            )
+        new_quote_id = int(quote_obj["id"])
+
     new_service = (
         _validate_catalog(service_slug, OFFICIAL_SERVICES, "service_slug", "Servicio de la orden")
         if service_slug is not None
@@ -1270,6 +1291,11 @@ def update_service_order(
         if work_performed is not None
         else current["work_performed"]
     )
+    new_received = (
+        validate_iso_date(received_date, "received_date", "Fecha de recepción")
+        if received_date is not None and str(received_date).strip() != ""
+        else current["received_date"]
+    )
     new_status = (
         _validate_catalog(status, ORDER_STATUSES, "status", "Estado de la orden")
         if status is not None
@@ -1288,7 +1314,7 @@ def update_service_order(
             "«Fecha de entrega» es obligatoria cuando el estado de la orden es «Entregado».",
             field="delivered_date",
         )
-    if new_delivered and new_delivered < current["received_date"]:
+    if new_delivered and new_delivered < new_received:
         raise ValidationError(
             "«Fecha de entrega» no puede ser anterior a la fecha de recepción.",
             field="delivered_date",
@@ -1309,13 +1335,14 @@ def update_service_order(
         conn.execute(
             """
             UPDATE service_orders
-            SET service_slug = ?, equipment = ?, equipment_norm = ?,
+            SET quote_id = ?, service_slug = ?, equipment = ?, equipment_norm = ?,
                 reported_issue = ?, reported_issue_norm = ?,
                 technical_diagnosis = ?, work_performed = ?,
-                status = ?, delivered_date = ?, updated_at = ?
+                received_date = ?, status = ?, delivered_date = ?, updated_at = ?
             WHERE id = ?
             """,
             (
+                new_quote_id,
                 new_service,
                 new_equipment,
                 normalize_text_key(new_equipment),
@@ -1323,6 +1350,7 @@ def update_service_order(
                 normalize_text_key(new_issue),
                 new_tech_diag,
                 new_work,
+                new_received,
                 new_status,
                 new_delivered,
                 ts,
@@ -1336,7 +1364,12 @@ def update_service_order(
             entity_id=int(order_id),
             entity_code=current["order_code"],
             action="update",
-            summary={"status": new_status, "delivered_date": new_delivered},
+            summary={
+                "quote_id": new_quote_id,
+                "received_date": new_received,
+                "status": new_status,
+                "delivered_date": new_delivered,
+            },
         )
         conn.execute("COMMIT")
     except sqlite3.IntegrityError as exc:

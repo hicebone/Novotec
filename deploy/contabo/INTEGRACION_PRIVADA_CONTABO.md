@@ -2,19 +2,21 @@
 
 > **Nota de gobernanza**: Este paquete está verificado al 100 % en entorno local aislado y **no modifica el servidor Contabo en producción** hasta contar con autorización expresa del propietario. Ningún archivo, ruta ni base de datos de Fase 6 se publica jamás en GitHub Pages (`novotec.mx`).
 
-## 1. Arquitectura de Aislamiento y Privacidad
+## 1. Arquitectura de Aislamiento, Usuario `novotec_seo` y Privacidad
 
-1. **Separación física de bases SQLite**:
+1. **Principio de mínimo privilegio (`novotec_seo`)**:
+   - Todos los procesos de Fase 6 (`novotec-comercial.service`, inicialización CLI, respaldos y lectura desde `stats_server.py`) se ejecutan bajo el usuario y grupo sin privilegios `novotec_seo:novotec_seo` (nunca como `root`).
+2. **Separación física de bases SQLite**:
    - `novotec_seo.db` (`/opt/novotec-seo-monitor/data/novotec_seo.db`): conserva exclusivamente métricas SEO, disponibilidad y eventos anónimos del navegador (`commercial_events`).
-   - `novotec_commercial.db` (`/opt/novotec-seo-monitor/data/novotec_commercial.db`, permisos `0600`): almacena prospectos, cotizaciones, órdenes de servicio, ingresos cobrados y bitácora de auditoría, protegida por la tabla `commercial_registry_identity` (`NOVOTEC_COMMERCIAL_REGISTRY_V2`).
+   - `novotec_commercial.db` (`/opt/novotec-seo-monitor/data/novotec_commercial.db`, propietario `novotec_seo:novotec_seo`, permisos `0600`): almacena prospectos, cotizaciones, órdenes de servicio, ingresos cobrados y bitácora de auditoría, protegida por la tabla `commercial_registry_identity` (`NOVOTEC_COMMERCIAL_REGISTRY_V2`). Esta ruta dentro de `/opt/novotec-seo-monitor/data/` es directamente compatible con `ReadWritePaths` de `novotec-seo-backup.service`.
    - Si cualquier proceso intenta apuntar el módulo de Fase 6 hacia `novotec_seo.db`, el motor aborta en modo solo lectura lanzando `InvalidDatabaseIdentityError` sin alterar ni un solo byte.
-2. **Protección de otros servicios del VPS**:
+3. **Protección de otros servicios del VPS**:
    - El servicio comercial escucha únicamente en `127.0.0.1:8075` (loopback local).
    - No toca puertos, bases de datos, procesos ni virtualhosts de Citas IA Pro ni de ningún otro proyecto alojado en Contabo.
 
 ## 2. Configuración de Credenciales y Roles (`stats_panel.env`)
 
-En `/opt/novotec-seo-monitor/secrets/stats_panel.env` (permisos `0600`), conservar `PANEL_USER` y `PANEL_PASS` existentes para el rol `admin` (lectura y escritura) y añadir opcionalmente un rol `viewer` (solo lectura de indicadores) y llave HMAC dedicada para tokens anti-CSRF:
+En `/opt/novotec-seo-monitor/secrets/stats_panel.env`, conservar `PANEL_USER` y `PANEL_PASS` existentes para el rol `admin` (lectura y escritura) y añadir opcionalmente un rol `viewer` (solo lectura de indicadores) y llave HMAC dedicada para tokens anti-CSRF:
 
 ```ini
 # Rol administrador (lectura y escritura) - ya existente en Contabo
@@ -23,23 +25,39 @@ PANEL_PASS=<CLAVE_ADMIN_EXISTENTE>
 
 # Rol opcional de solo lectura (recibe HTTP 403 en cualquier POST)
 PANEL_VIEWER_USER=<USUARIO_CONSULTA_OPCIONAL>
-PANEL_VIEWER_PASS=<GENERAR_CON_PYTHON_SECRETS_TOKEN_URLSFE_32>
+PANEL_VIEWER_PASS=<GENERAR_CON_PYTHON_SECRETS_TOKEN_URLSAFE_32>
 
 # Secreto dedicado para firma HMAC-SHA256 de tokens anti-CSRF
 PANEL_CSRF_SECRET=<GENERAR_CON_PYTHON_SECRETS_TOKEN_HEX_32>
 ```
 
-## 3. Inicialización de la Base Comercial con Permisos `0600`
+Asegurar propiedad `root:novotec_seo` y permisos `0640` para que el servicio `novotec_seo` pueda leer las variables sin poder sobrescribir el archivo de secretos:
 
-1. Copiar el paquete `backend/novotec_comercial/` dentro de `/opt/novotec-seo-monitor/novotec_comercial/` con el usuario de servicio correspondiente.
-2. Inicializar la base comercial dedicada y verificar permisos `0600`:
+```bash
+chown root:novotec_seo /opt/novotec-seo-monitor/secrets/stats_panel.env
+chmod 0640 /opt/novotec-seo-monitor/secrets/stats_panel.env
+```
+
+## 3. Preparación de Directorios e Inicialización como `novotec_seo` (`0600`)
+
+1. Copiar el paquete `backend/novotec_comercial/` dentro de `/opt/novotec-seo-monitor/novotec_comercial/` y preparar directorios con propietario `novotec_seo:novotec_seo`:
+
+```bash
+install -d -o novotec_seo -g novotec_seo -m 0700 /opt/novotec-seo-monitor/data
+install -d -o novotec_seo -g novotec_seo -m 0700 /opt/novotec-seo-monitor/backups/commercial
+chown -R root:novotec_seo /opt/novotec-seo-monitor/novotec_comercial
+chmod -R u=rwX,g=rX,o= /opt/novotec-seo-monitor/novotec_comercial
+```
+
+2. Inicializar la base comercial dedicada ejecutando como `novotec_seo` y verificar permisos `0600`:
 
 ```bash
 cd /opt/novotec-seo-monitor
-python3 -m novotec_comercial.cli init \
+sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli init \
   --db /opt/novotec-seo-monitor/data/novotec_commercial.db
-chmod 600 /opt/novotec-seo-monitor/data/novotec_commercial.db
-ls -l /opt/novotec-seo-monitor/data/novotec_commercial.db
+chmod 0600 /opt/novotec-seo-monitor/data/novotec_commercial.db
+ls -la /opt/novotec-seo-monitor/data/novotec_commercial.db
+# Salida esperada: -rw------- 1 novotec_seo novotec_seo ... novotec_commercial.db
 ```
 
 ## 4. Servicio Local `systemd` e Integración con `stats_server.py`
@@ -53,6 +71,8 @@ After=network.target
 
 [Service]
 Type=simple
+User=novotec_seo
+Group=novotec_seo
 WorkingDirectory=/opt/novotec-seo-monitor
 ExecStart=/usr/bin/python3 -m novotec_comercial.cli serve \
   --db /opt/novotec-seo-monitor/data/novotec_commercial.db \
@@ -72,7 +92,7 @@ WantedBy=multi-user.target
 
 ### 4.2 Conexión con las tarjetas de `stats_server.py` y `reporter.py`
 
-En `stats_server.py` (donde actualmente se muestra `"No registrado (Fase 6)"` en las líneas 333-336), importar en modo de solo lectura `open_commercial_db` y `get_commercial_indicators`:
+Dado que `stats_server.py` y `reporter.py` se ejecutan bajo el mismo usuario `novotec_seo`, pueden consultar `/opt/novotec-seo-monitor/data/novotec_commercial.db` (`0600`, `novotec_seo:novotec_seo`) sin elevar privilegios:
 
 ```python
 import contextlib
@@ -101,10 +121,10 @@ Esto reemplaza las leyendas `"No registrado (Fase 6)"` por los 9 indicadores rea
 
 ## 5. Integración en `novotec-seo-backup.timer`
 
-Añadir al script ejecutado por `novotec-seo-backup.service` el comando de respaldo en caliente verificado (con `PRAGMA integrity_check`, archivo `.sha256` y permisos `0600`):
+Añadir al script ejecutado por `novotec-seo-backup.service` (que corre bajo `User=novotec_seo` con acceso a `/opt/novotec-seo-monitor/data/` y `/opt/novotec-seo-monitor/backups/`) el respaldo en caliente verificado con `PRAGMA integrity_check`, archivo `.sha256` y permisos `0600`:
 
 ```bash
-python3 -m novotec_comercial.cli backup \
+sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli backup \
   --db /opt/novotec-seo-monitor/data/novotec_commercial.db \
   --out-dir /opt/novotec-seo-monitor/backups/commercial
 ```
@@ -117,15 +137,15 @@ python3 -m novotec_comercial.cli backup \
    nginx -t && systemctl reload nginx
    systemctl stop novotec-comercial.service
    ```
-2. **Restauración verificada desde respaldo** (valida `.sha256`, `integrity_check`, marcador `NOVOTEC_COMMERCIAL_REGISTRY_V2`, crea respaldo preventivo previo y comprueba `foreign_key_check`):
+2. **Restauración verificada desde respaldo como `novotec_seo`** (valida `.sha256`, `integrity_check`, marcador `NOVOTEC_COMMERCIAL_REGISTRY_V2`, crea respaldo preventivo previo y comprueba `foreign_key_check`):
    ```bash
-   python3 -m novotec_comercial.cli restore \
+   sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli restore \
      --backup /opt/novotec-seo-monitor/backups/commercial/novotec_commercial_<STAMP>.db \
      --target-db /opt/novotec-seo-monitor/data/novotec_commercial.db
    ```
-3. **Reversión de migraciones de esquema**:
+3. **Reversión de migraciones de esquema como `novotec_seo`**:
    ```bash
-   python3 -m novotec_comercial.cli migrate-down \
+   sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli migrate-down \
      --db /opt/novotec-seo-monitor/data/novotec_commercial.db \
      --to 1
    ```

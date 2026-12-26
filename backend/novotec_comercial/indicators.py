@@ -65,7 +65,7 @@ def get_commercial_indicators(
     date_to: str | None = None,
     service_slug: str | None = None,
 ) -> dict[str, Any]:
-    """Calcula los 9 indicadores comerciales obligatorios con filtrado por fechas y servicio."""
+    """Calcula los 9 indicadores comerciales obligatorios con filtrado coherente por fechas y servicio."""
     _assert_commercial_connection(conn)
 
     clean_from = validate_iso_date(date_from, "date_from", "Fecha inicial") if date_from else None
@@ -86,13 +86,13 @@ def get_commercial_indicators(
             )
         clean_service = candidate
 
-    # 1) Prospectos registrados
+    # 1) Prospectos registrados (fecha de referencia: contact_date)
     w_pros, p_pros = _build_where("p.contact_date", "p.service_slug", clean_from, clean_to, clean_service)
     prospects_registered = int(
         conn.execute(f"SELECT COUNT(*) FROM prospects p {w_pros}", p_pros).fetchone()[0] or 0
     )
 
-    # 2) Cotizaciones generadas y 3) Cotizaciones aceptadas
+    # 2) Cotizaciones generadas y 3) Cotizaciones aceptadas (fecha de referencia: quote_date)
     w_quotes, p_quotes = _build_where("q.quote_date", "p.service_slug", clean_from, clean_to, clean_service)
     q_row = conn.execute(
         f"""
@@ -108,7 +108,7 @@ def get_commercial_indicators(
     quotes_generated = int(q_row[0] or 0)
     quotes_accepted = int(q_row[1] or 0)
 
-    # 4) Servicios en proceso y 5) Servicios terminados (por fecha de recepción)
+    # 4) Servicios en proceso y 5) Servicios terminados (fecha de referencia: received_date)
     w_ord_active, p_ord_active = _build_where(
         "so.received_date", "so.service_slug", clean_from, clean_to, clean_service
     )
@@ -125,7 +125,7 @@ def get_commercial_indicators(
     services_in_progress = int(ord_row[0] or 0)
     services_completed = int(ord_row[1] or 0)
 
-    # 6) Servicios entregados (por fecha efectiva de entrega)
+    # 6) Servicios entregados (fecha de referencia: delivered_date, con respaldo a received_date)
     w_ord_deliv, p_ord_deliv = _build_where(
         "COALESCE(so.delivered_date, so.received_date)",
         "so.service_slug",
@@ -142,7 +142,7 @@ def get_commercial_indicators(
         or 0
     )
 
-    # 7) Ingresos realmente cobrados (únicamente parcial y pagado; excluye pendiente y reembolsado)
+    # 7) Ingresos realmente cobrados (fecha de referencia: payment_date; solo parcial y pagado)
     w_pay, p_pay = _build_where(
         "pay.payment_date",
         "so.service_slug",
@@ -164,8 +164,12 @@ def get_commercial_indicators(
         or 0
     )
 
-    # 8) Conversiones comerciales verificadas:
-    # Prospectos únicos con cotización aceptada, orden de servicio activa/terminada/entregada o ingreso cobrado
+    # 8) Conversiones comerciales verificadas (coherencia temporal estricta con los indicadores 3..7):
+    # Prospectos únicos que registraron al menos un hito comercial verificado DENTRO del rango y servicio filtrados:
+    # - Cotización aceptada en quote_date, O
+    # - Orden en_proceso / terminado en received_date, O
+    # - Orden entregada en COALESCE(delivered_date, received_date), O
+    # - Ingreso efectivamente cobrado (parcial / pagado) en payment_date.
     w_q_acc, p_q_acc = _build_where(
         "q.quote_date",
         "p.service_slug",
@@ -174,21 +178,21 @@ def get_commercial_indicators(
         clean_service,
         extra_clauses=["q.acceptance_status = 'aceptada'"],
     )
-    w_so_conv, p_so_conv = _build_where(
-        "COALESCE(so.delivered_date, so.received_date)",
-        "so.service_slug",
-        clean_from,
-        clean_to,
-        clean_service,
-        extra_clauses=["so.status IN ('en_proceso', 'terminado', 'entregado')"],
-    )
-    w_so_rec_conv, p_so_rec_conv = _build_where(
+    w_so_active_conv, p_so_active_conv = _build_where(
         "so.received_date",
         "so.service_slug",
         clean_from,
         clean_to,
         clean_service,
-        extra_clauses=["so.status IN ('en_proceso', 'terminado', 'entregado')"],
+        extra_clauses=["so.status IN ('en_proceso', 'terminado')"],
+    )
+    w_so_deliv_conv, p_so_deliv_conv = _build_where(
+        "COALESCE(so.delivered_date, so.received_date)",
+        "so.service_slug",
+        clean_from,
+        clean_to,
+        clean_service,
+        extra_clauses=["so.status = 'entregado'"],
     )
 
     conv_union_sql = f"""
@@ -199,18 +203,18 @@ def get_commercial_indicators(
         UNION
         SELECT so.prospect_id AS prospect_id
         FROM service_orders so
-        {w_so_conv}
+        {w_so_active_conv}
         UNION
         SELECT so.prospect_id AS prospect_id
         FROM service_orders so
-        {w_so_rec_conv}
+        {w_so_deliv_conv}
         UNION
         SELECT so.prospect_id AS prospect_id
         FROM payments pay
         JOIN service_orders so ON so.id = pay.service_order_id
         {w_pay}
     """
-    conv_union_params = [*p_q_acc, *p_so_conv, *p_so_rec_conv, *p_pay]
+    conv_union_params = [*p_q_acc, *p_so_active_conv, *p_so_deliv_conv, *p_pay]
 
     verified_conversions = int(
         conn.execute(
@@ -273,7 +277,12 @@ def get_commercial_indicators(
             }
         )
     by_origin.sort(
-        key=lambda item: (-item["revenue_cents"], -item["verified_conversions"], -item["prospects_count"], item["origin"])
+        key=lambda item: (
+            -item["revenue_cents"],
+            -item["verified_conversions"],
+            -item["prospects_count"],
+            item["origin"],
+        )
     )
 
     return {
@@ -282,6 +291,16 @@ def get_commercial_indicators(
             "date_to": clean_to,
             "service_slug": clean_service,
             "service_label": OFFICIAL_SERVICES[clean_service] if clean_service else "Todos los servicios",
+        },
+        "methodology": {
+            "prospects_registered": "contact_date",
+            "quotes_generated": "quote_date",
+            "quotes_accepted": "quote_date",
+            "services_in_progress": "received_date",
+            "services_completed": "received_date",
+            "services_delivered": "delivered_date",
+            "real_revenue": "payment_date (solo parcial y pagado)",
+            "verified_conversions": "prospectos unicos con hito verificado dentro del rango filtrado",
         },
         "prospects_registered": prospects_registered,
         "quotes_generated": quotes_generated,
