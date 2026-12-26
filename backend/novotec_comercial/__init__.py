@@ -1,6 +1,19 @@
 """Paquete privado de gestión comercial de Fase 6 para Novotec (Hermosillo, Sonora)."""
 
 from .indicators import get_commercial_indicators
+from .server import (
+    AuthenticatedUser,
+    PanelAuthConfig,
+    SECURITY_HEADERS,
+    SlidingWindowRateLimiter,
+    create_commercial_server,
+    generate_csrf_token,
+    make_commercial_handler,
+    render_commercial_panel,
+    render_commercial_section_fragment,
+    verify_csrf_token,
+    verify_same_origin_headers,
+)
 from .privacy_guard import (
     CommercialRegistryError,
     SensitiveDataError,
@@ -92,4 +105,15 @@ __all__ = [
     "update_quote",
     "update_service_order",
     "validate_no_prohibited_data",
+    "AuthenticatedUser",
+    "PanelAuthConfig",
+    "SECURITY_HEADERS",
+    "SlidingWindowRateLimiter",
+    "create_commercial_server",
+    "generate_csrf_token",
+    "make_commercial_handler",
+    "render_commercial_panel",
+    "render_commercial_section_fragment",
+    "verify_csrf_token",
+    "verify_same_origin_headers",
 ]
