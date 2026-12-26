@@ -106,15 +106,15 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
                 aria-required="true"
                 placeholder="Ej. Juan Pérez"
               />
-              <span id="nombre-error" class="form-error" role="alert">
+              <span id="nombre-error" class="form-error">
                 Por favor, escribe tu nombre completo (mínimo 2 letras).
               </span>
             </div>
 
-            <!-- Campo Correo -->
+            <!-- Campo Correo (opcional) -->
             <div class="form-field">
               <label for="email" class="form-label">
-                Correo electrónico <span class="required-indicator" aria-hidden="true">*</span>
+                Correo electrónico <span class="optional-indicator">(opcional)</span>
               </label>
               <input
                 type="email"
@@ -122,12 +122,10 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
                 name="email"
                 class="form-input"
                 autocomplete="email"
-                required
-                aria-required="true"
                 placeholder="ejemplo@correo.com"
               />
-              <span id="email-error" class="form-error" role="alert">
-                Ingresa una dirección de correo válida (ejemplo@correo.com).
+              <span id="email-error" class="form-error">
+                Si escribes un correo, verifica que tenga formato válido (ejemplo@correo.com).
               </span>
             </div>
 
@@ -147,7 +145,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
                 aria-required="true"
                 placeholder="+52 662 123 4567"
               />
-              <span id="telefono-error" class="form-error" role="alert">
+              <span id="telefono-error" class="form-error">
                 Ingresa un teléfono válido de al menos 7 dígitos.
               </span>
             </div>
@@ -177,7 +175,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
                 <option value="Software a tu medida">Software a tu medida</option>
                 <option value="Otro servicio de cómputo">Otro servicio de cómputo</option>
               </select>
-              <span id="servicio-error" class="form-error" role="alert">
+              <span id="servicio-error" class="form-error">
                 Por favor, selecciona el servicio que requieres.
               </span>
             </div>
@@ -200,7 +198,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
               <span id="mensaje-help" class="form-help">
                 Describe brevemente la falla (mínimo 10 caracteres).
               </span>
-              <span id="mensaje-error" class="form-error" role="alert">
+              <span id="mensaje-error" class="form-error">
                 Por favor, describe la falla con al menos 10 caracteres.
               </span>
             </div>
@@ -220,7 +218,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
                   Acepto ser contactado por Novotec mediante WhatsApp o llamada telefónica para dar seguimiento a esta cotización. <span class="required-indicator" aria-hidden="true">*</span>
                 </label>
               </div>
-              <span id="terminos-error" class="form-error" role="alert">
+              <span id="terminos-error" class="form-error">
                 Debes marcar esta casilla para que podamos contactarte.
               </span>
             </div>
@@ -240,6 +238,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
             class="form-status"
             role="status"
             aria-live="polite"
+            tabindex="-1"
           ></div>
         </form>
       </div>
@@ -305,14 +304,16 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
   }
 
   .info-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     font-family: var(--font-mono);
     font-weight: var(--font-weight-bold);
     color: var(--color-primary);
     font-size: 0.98rem;
     border-radius: var(--radius-xs);
-    min-height: 36px;
-    line-height: 36px;
+    min-height: 44px;
+    line-height: 1.35;
+    padding-block: 0.25rem;
   }
 
   .info-link:hover {
@@ -347,8 +348,14 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
   }
 
   .required-indicator {
-    color: var(--color-error);
+    color: #b91c1c;
     font-weight: var(--font-weight-bold);
+  }
+
+  .optional-indicator {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+    font-size: 0.88rem;
   }
 
   .form-input,
@@ -391,7 +398,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
     display: none;
     font-size: 0.85rem;
     font-weight: var(--font-weight-semibold);
-    color: var(--color-error);
+    color: #b91c1c;
     margin-top: 0.4rem;
   }
 
@@ -445,6 +452,11 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
     line-height: 1.5;
   }
 
+  .form-status:focus {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
   .form-status.status-success {
     padding: 1rem 1.25rem;
     background-color: var(--color-success-bg);
@@ -456,7 +468,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
     padding: 1rem 1.25rem;
     background-color: var(--color-error-bg);
     border: 1px solid var(--color-error);
-    color: var(--color-error);
+    color: #991b1b;
   }
 
   @media (max-width: 991px) {
@@ -492,7 +504,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
   if (contactForm && statusEl) {
     const fields: FieldConfig[] = [
       { id: 'nombre', errorId: 'nombre-error', baseDescribedby: null, check: (v: string) => v.trim().length >= 2 },
-      { id: 'email', errorId: 'email-error', baseDescribedby: null, check: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+      { id: 'email', errorId: 'email-error', baseDescribedby: null, check: (v: string) => v.trim() === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
       { id: 'telefono', errorId: 'telefono-error', baseDescribedby: null, check: (v: string) => /^[0-9+\-\s()]{7,}$/.test(v.trim()) },
       { id: 'servicio', errorId: 'servicio-error', baseDescribedby: null, check: (v: string) => Boolean(v.trim()) },
       { id: 'mensaje', errorId: 'mensaje-error', baseDescribedby: 'mensaje-help', check: (v: string) => v.trim().length >= 10 }
@@ -541,7 +553,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      let hasErrors = false;
+      let invalidCount = 0;
       let firstInvalidEl: HTMLElement | null = null;
 
       // Validar campos de texto / select
@@ -552,7 +564,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
         const isValid = f.check(el.value);
 
         if (!isValid) {
-          hasErrors = true;
+          invalidCount += 1;
           parent?.classList.add('has-error');
           el.setAttribute('aria-invalid', 'true');
           const desc = f.baseDescribedby ? `${f.baseDescribedby} ${f.errorId}` : f.errorId;
@@ -573,7 +585,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
       if (terminosCheck) {
         const parent = terminosCheck.closest('.form-field');
         if (!terminosCheck.checked) {
-          hasErrors = true;
+          invalidCount += 1;
           parent?.classList.add('has-error');
           terminosCheck.setAttribute('aria-invalid', 'true');
           terminosCheck.setAttribute('aria-describedby', 'terminos-error');
@@ -585,11 +597,13 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
         }
       }
 
-      if (hasErrors) {
+      if (invalidCount > 0) {
         statusEl.className = 'form-status status-error';
-        statusEl.textContent = 'Hay errores en el formulario. Por favor, revisa los campos señalados antes de continuar.';
+        statusEl.textContent = invalidCount === 1
+          ? 'Hay 1 campo por revisar en el formulario. Corrige el campo marcado para continuar.'
+          : `Hay ${invalidCount} campos por revisar en el formulario. Corrige los campos marcados para continuar.`;
         if (firstInvalidEl) {
-          firstInvalidEl.focus();
+          (firstInvalidEl as HTMLElement).focus();
         }
         return;
       }
@@ -611,7 +625,7 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
         '',
         `👤 *Nombre:* ${nombreVal}`,
         `📱 *Teléfono:* ${telVal}`,
-        `📧 *Correo:* ${emailVal}`,
+        `📧 *Correo:* ${emailVal || 'No especificado'}`,
         `💻 *Servicio requerido:* ${servVal}`,
         '',
         '📝 *Descripción del proyecto o requerimiento:*',
@@ -624,28 +638,29 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
 
       statusEl.className = 'form-status status-success';
       statusEl.textContent = '';
+      const msgP = document.createElement('p');
+      msgP.style.margin = '0';
       const strongOk = document.createElement('strong');
       strongOk.textContent = '¡Excelente!';
-      statusEl.appendChild(strongOk);
-      statusEl.appendChild(document.createTextNode(' Se está abriendo WhatsApp con tu cotización estructurada.'));
-      statusEl.appendChild(document.createElement('br'));
-      const fallbackSpan = document.createElement('span');
-      fallbackSpan.style.fontSize = '0.9rem';
-      fallbackSpan.appendChild(document.createTextNode('Si la ventana no se abrió de inmediato, '));
+      msgP.appendChild(strongOk);
+      msgP.appendChild(document.createTextNode(' Se está abriendo WhatsApp con tu cotización estructurada. Si tu navegador bloqueó la ventana emergente, usa el botón directo:'));
+      statusEl.appendChild(msgP);
+
       const waFallbackLink = document.createElement('a');
+      waFallbackLink.id = 'waFallbackLink';
+      waFallbackLink.className = 'btn btn-whatsapp wa-fallback-link';
       waFallbackLink.href = waUrl;
       waFallbackLink.target = '_blank';
       waFallbackLink.rel = 'noopener noreferrer';
       // Esta acción reabre la misma cotización ya registrada como form_submit.
       waFallbackLink.setAttribute('data-no-wa-track', '1');
       waFallbackLink.setAttribute('aria-label', 'Abrir WhatsApp manualmente con tu cotización (abre en nueva pestaña)');
-      waFallbackLink.style.color = '#0b5fff';
-      waFallbackLink.style.textDecoration = 'underline';
-      waFallbackLink.style.fontWeight = 'bold';
-      waFallbackLink.textContent = 'abrir WhatsApp manualmente (abre en nueva pestaña)';
-      fallbackSpan.appendChild(waFallbackLink);
-      fallbackSpan.appendChild(document.createTextNode('.'));
-      statusEl.appendChild(fallbackSpan);
+      waFallbackLink.style.display = 'inline-flex';
+      waFallbackLink.style.alignItems = 'center';
+      waFallbackLink.style.minHeight = '44px';
+      waFallbackLink.style.marginTop = '0.65rem';
+      waFallbackLink.textContent = 'Abrir WhatsApp manualmente (abre en nueva pestaña)';
+      statusEl.appendChild(waFallbackLink);
 
       // Abrir WhatsApp en nueva pestaña sin sacar de foco la confirmación accesible
       try {
@@ -671,6 +686,8 @@ import { googleBusinessProfileUrl } from '../data/businessProfile';
         terminosCheck.removeAttribute('aria-invalid');
         terminosCheck.removeAttribute('aria-describedby');
       }
+
+      statusEl.focus();
     });
   }
 </script>

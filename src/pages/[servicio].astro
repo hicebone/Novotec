@@ -227,7 +227,8 @@ const quoteHeading = service.serviceScope === 'remote-latam'
   .service-content .service-trust-strip li { margin: 0; padding-inline-start: 1.25rem; position: relative; line-height: 1.45; }
   .service-content .service-trust-strip li::before { content: "✓"; position: absolute; left: 0; color: var(--color-success, #047857); font-weight: 700; }
   @media (max-width: 768px) {
-    .service-content .related-nav a,
-    .service-content .service-cross-links a { min-height: 44px; padding-block: 0.35rem; }
+    .service-content nav.related-nav a:not(.btn),
+    .service-content nav.related-nav p > a:not(.btn):only-child,
+    .service-content nav.service-cross-links a:not(.btn) { min-height: 44px; padding-block: 0.35rem; }
   }
 </style>
