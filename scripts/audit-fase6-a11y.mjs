@@ -309,6 +309,17 @@ try {
     const vRes = await vPage.goto(`${baseUrl}/comercial`);
     assert.equal(vRes.status(), 200);
     assert.equal(await vPage.locator('#form-prospecto').count(), 0, 'El rol viewer no debe ver formularios de escritura');
+    // Confidencialidad: los expedientes creados por admin nunca llegan al HTML de viewer.
+    const viewerHtml = await vPage.content();
+    for (const privateValue of ['Cliente Sintetico Prueba', '6620000001', 'Laptop Sintetica Modelo Demo 15']) {
+      assert.equal(viewerHtml.includes(privateValue), false, 'Viewer expone datos privados: ' + privateValue);
+    }
+    assert.equal(await vPage.locator('#expedientes-title').count(), 0, 'Viewer no debe recibir sección de expedientes');
+    assert.equal(await vPage.locator('#consulta-privada-title').count(), 1, 'Viewer debe recibir aviso de indicadores agregados');
+    assert.equal(await vPage.locator('#kpi-prospects').count(), 1, 'Viewer debe mantener los indicadores');
+    const viewerEditRes = await vPage.goto(`${baseUrl}/comercial?editar_prospecto=1`);
+    assert.equal(viewerEditRes.status(), 200);
+    assert.equal((await vPage.content()).includes('6620000001'), false, 'Consulta por identificador expone contacto');
     await assertZeroAxeViolations(vPage, 'vista viewer solo lectura (390x844)');
     await viewerCtx.close();
   }
