@@ -387,16 +387,21 @@ def render_commercial_section_fragment(
     indicators = get_commercial_indicators(
         conn, date_from=date_from, date_to=date_to, service_slug=service_slug
     )
-    prospects = list_prospects(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100)
-    quotes = list_quotes(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100)
-    orders = list_service_orders(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100)
-    payments = list_payments(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100)
+    # Privacidad por defecto: viewer recibe únicamente agregados, nunca registros nominales.
+    # Evitar incluso consultar filas privadas desde el renderizado de este rol.
+    prospects = list_prospects(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100) if user.can_write else []
+    quotes = list_quotes(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100) if user.can_write else []
+    orders = list_service_orders(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100) if user.can_write else []
+    payments = list_payments(conn, date_from=date_from, date_to=date_to, service_slug=service_slug, limit=100) if user.can_write else []
 
-    # Listas completas recientes para selectores relacionales en formularios
-    all_prospects = list_prospects(conn, limit=200)
-    all_quotes = list_quotes(conn, limit=200)
-    all_orders = list_service_orders(conn, limit=200)
+    # Selectores relacionales exclusivamente para el administrador.
+    all_prospects = list_prospects(conn, limit=200) if user.can_write else []
+    all_quotes = list_quotes(conn, limit=200) if user.can_write else []
+    all_orders = list_service_orders(conn, limit=200) if user.can_write else []
 
+    # Los identificadores de edición en la URL jamás deben revelar expedientes a viewer.
+    if not user.can_write:
+        edits = {}
     edit_prospect = None
     if edits.get("prospect"):
         with contextlib.suppress(NotFoundError):
@@ -990,7 +995,7 @@ def render_commercial_section_fragment(
 
     action_th = '<th scope="col">Acción</th>' if user.can_write else ""
 
-    return f"""
+    fragment = f"""
     {banners_html}
     <section aria-labelledby="filtros-comerciales-title">
       <h2 id="filtros-comerciales-title">Filtros de periodo y servicio</h2>
@@ -1140,6 +1145,18 @@ def render_commercial_section_fragment(
           <tbody>{pay_rows}</tbody>
         </table>
       </div>
+    </section>
+    """
+    if user.can_write:
+        return fragment
+    # El rol viewer no debe recibir expedientes ni siquiera ocultos en HTML.
+    marker = '    <section aria-labelledby="expedientes-title">'
+    if marker not in fragment:
+        raise RuntimeError("Sección de expedientes no localizada para aislamiento del rol viewer.")
+    return fragment.split(marker, 1)[0] + """
+    <section aria-labelledby="consulta-privada-title">
+      <h2 id="consulta-privada-title">Consulta de indicadores agregados</h2>
+      <p>Los expedientes, nombres y contactos de clientes solo están disponibles para administradores.</p>
     </section>
     """
 
