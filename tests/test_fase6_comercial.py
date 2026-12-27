@@ -47,6 +47,47 @@ class TestPrivacyGuardAndStorage(unittest.TestCase):
             self.conn.close()
         self._tmp.cleanup()
 
+    def test_viewer_never_receives_customer_records_in_html(self) -> None:
+        """La vista agregada no debe revelar datos nominales ni siquiera con ?editar_..."""
+        customer = nc.create_prospect(
+            self.conn,
+            full_name="PersonaPrivadaSentinela",
+            contact="6625554321",
+            service_slug="reparacion-de-laptops",
+            contact_date="2026-12-26",
+            origin="whatsapp",
+            actor="prueba",
+        )
+        nc.create_service_order(
+            self.conn,
+            prospect_id=customer["id"],
+            equipment="EquipoPrivadoSentinela",
+            reported_issue="No enciende",
+            received_date="2026-12-26",
+            actor="prueba",
+        )
+        viewer = nc.AuthenticatedUser(username="viewer_prueba", role="viewer")
+        admin = nc.AuthenticatedUser(username="admin_prueba", role="admin")
+        viewer_html = nc.render_commercial_panel(
+            self.conn, user=viewer, csrf_token="token_ficticio",
+            edit_targets={"prospect": customer["id"]},
+        )
+        for private_value in (
+            "PersonaPrivadaSentinela", "6625554321", "EquipoPrivadoSentinela",
+        ):
+            self.assertNotIn(private_value, viewer_html)
+        self.assertNotIn('id="expedientes-title"', viewer_html)
+        self.assertNotIn('id="form-prospecto"', viewer_html)
+        self.assertIn('id="kpi-prospects"', viewer_html)
+        self.assertIn('id="consulta-privada-title"', viewer_html)
+
+        admin_html = nc.render_commercial_panel(
+            self.conn, user=admin, csrf_token="token_ficticio"
+        )
+        self.assertIn("PersonaPrivadaSentinela", admin_html)
+        self.assertIn("6625554321", admin_html)
+        self.assertIn("EquipoPrivadoSentinela", admin_html)
+
     def test_crud_full_lifecycle_and_audit_log(self) -> None:
         prospect = nc.create_prospect(
             self.conn,
