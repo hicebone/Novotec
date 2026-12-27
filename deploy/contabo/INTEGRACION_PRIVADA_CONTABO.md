@@ -38,6 +38,14 @@ chown root:novotec_seo /opt/novotec-seo-monitor/secrets/stats_panel.env
 chmod 0640 /opt/novotec-seo-monitor/secrets/stats_panel.env
 ```
 
+### Alcance mínimo del rol `viewer`
+
+- `admin`: puede consultar expedientes nominales de prospectos, cotizaciones, órdenes e ingresos y registrar o editar información.
+- `viewer`: **solo recibe los nueve indicadores comerciales agregados y filtros autorizados**. No se sirven al navegador listas de expedientes, nombres, teléfonos, contactos, equipos ni enlaces de edición; tampoco se consultan esos registros nominales durante el renderizado de este rol.
+- El acceso mediante `?editar_prospecto=...` (y demás identificadores de edición) no habilita la lectura de expedientes para `viewer`.
+- Importante: los agregados con pocos registros pueden permitir inferencias estadísticas sobre individuos. Conceder `viewer` solo a personal autorizado para conocer cifras comerciales; revisar si se requiere umbral de privacidad para filtros muy específicos antes de dar acceso a terceros.
+- Antes de publicar, comprobar tanto el HTML como la API de indicadores y conservar los tests de privacidad por rol en CI.
+
 ## 3. Preparación de Directorios e Inicialización como `novotec_seo` (`0600`)
 
 1. Copiar el paquete `backend/novotec_comercial/` dentro de `/opt/novotec-seo-monitor/novotec_comercial/` y preparar directorios con propietario `novotec_seo:novotec_seo`:
