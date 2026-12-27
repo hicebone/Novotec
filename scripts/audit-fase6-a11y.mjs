@@ -320,6 +320,37 @@ try {
     const viewerEditRes = await vPage.goto(`${baseUrl}/comercial?editar_prospecto=1`);
     assert.equal(viewerEditRes.status(), 200);
     assert.equal((await vPage.content()).includes('6620000001'), false, 'Consulta por identificador expone contacto');
+
+    // Simulación automatizada de interacción solo por teclado en viewport móvil.
+    // NO sustituye una prueba con NVDA o TalkBack reales.
+    await vPage.goto(`${baseUrl}/comercial`);
+    await vPage.keyboard.press('Tab');
+    assert.equal(
+      await vPage.evaluate(() => document.activeElement?.getAttribute('href')),
+      '#contenido',
+      'El primer Tab debe permitir saltar al contenido principal'
+    );
+    await vPage.keyboard.press('Enter');
+    assert.equal(
+      await vPage.evaluate(() => document.activeElement?.id),
+      'contenido',
+      'Enter en Saltar al contenido debe enfocar main'
+    );
+    assert.equal(await vPage.getByRole('heading', { name: /Panel Comercial Privado/ }).count(), 1);
+    assert.equal(await vPage.getByRole('main').count(), 1);
+    assert.equal(await vPage.getByLabel('Fecha inicial (desde)').count(), 1);
+    assert.equal(await vPage.getByLabel('Fecha final (hasta)').count(), 1);
+    assert.equal(await vPage.getByLabel('Servicio técnico').count(), 1);
+    await vPage.getByLabel('Fecha inicial (desde)').fill('2026-12-26');
+    await vPage.getByLabel('Fecha final (hasta)').fill('2026-12-26');
+    await vPage.getByLabel('Servicio técnico').selectOption('reparacion-de-laptops');
+    await vPage.getByRole('button', { name: 'Aplicar filtros' }).focus();
+    await Promise.all([
+      vPage.waitForURL(url => url.searchParams.get('desde') === '2026-12-26'),
+      vPage.keyboard.press('Enter')
+    ]);
+    assert.equal(new URL(vPage.url()).searchParams.get('servicio'), 'reparacion-de-laptops');
+    assert.equal((await vPage.content()).includes('6620000001'), false, 'Filtrar no debe revelar contactos');
     await assertZeroAxeViolations(vPage, 'vista viewer solo lectura (390x844)');
     await viewerCtx.close();
   }
