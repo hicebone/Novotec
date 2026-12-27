@@ -498,11 +498,13 @@ def open_commercial_db(db_path: str | Path, *, auto_migrate: bool = True) -> sql
 
     is_new = False
     if path.exists():
-        _enforce_private_permissions(path, check_existing_strict=True)
+        # Verificar primero la identidad en solo lectura; un archivo ajeno jamás
+        # debe recibir cambios de permisos ni ser tratado como base comercial.
         if path.stat().st_size > 0:
             _verify_existing_db_identity_readonly(path)
         else:
             is_new = True
+        _enforce_private_permissions(path, check_existing_strict=True)
     else:
         _create_private_empty_file(path)
         is_new = True
