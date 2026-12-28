@@ -584,6 +584,67 @@ class TestPrivacyGuardAndStorage(unittest.TestCase):
         self.assertEqual(dec_rec_kpis["services_delivered"], 1)
         self.assertEqual(dec_rec_kpis["verified_conversions"], 1)
 
+    def test_isolated_disaster_recovery_and_rollback_preserves_records(self) -> None:
+        """Simula recuperación y reversión con SQLite temporal y registros sintéticos."""
+        first = nc.create_prospect(
+            self.conn,
+            full_name="Prospecto Original Recuperable",
+            contact="6620000711",
+            service_slug="reparacion-de-laptops",
+            contact_date="2026-12-26",
+            origin="whatsapp",
+        )
+        self.conn.close()
+        self.conn = None
+
+        backup_dir = self.tmp_dir / "disaster_backups"
+        baseline = nc.create_backup(self.db_path, backup_dir, prefix="baseline")
+        self.assertTrue(baseline["sha256_path"].exists())
+
+        with contextlib.closing(nc.open_commercial_db(self.db_path)) as conn:
+            second = nc.create_prospect(
+                conn,
+                full_name="Prospecto Posterior a Respaldo",
+                contact="6620000712",
+                service_slug="redes-wifi",
+                contact_date="2026-12-26",
+                origin="telefono",
+            )
+            self.assertEqual(nc.get_commercial_indicators(conn)["prospects_registered"], 2)
+
+        # Un respaldo con checksum alterado debe abortar antes de tocar destino.
+        original_sha = baseline["sha256_path"].read_text(encoding="utf-8")
+        baseline["sha256_path"].write_text(
+            "0" * 64 + "  " + baseline["backup_path"].name + "\n", encoding="utf-8"
+        )
+        with self.assertRaises(nc.CommercialRegistryError):
+            nc.restore_backup(baseline["backup_path"], self.db_path)
+        with contextlib.closing(nc.open_commercial_db(self.db_path)) as conn:
+            self.assertEqual(nc.get_commercial_indicators(conn)["prospects_registered"], 2)
+            self.assertEqual(nc.get_prospect(conn, second["id"])["full_name"], "Prospecto Posterior a Respaldo")
+
+        baseline["sha256_path"].write_text(original_sha, encoding="utf-8")
+
+        # Recuperación: volver al punto inicial A y guardar preventivamente B.
+        recovery = nc.restore_backup(baseline["backup_path"], self.db_path)
+        self.assertTrue(recovery["sha256_verified"])
+        self.assertIsNotNone(recovery["pre_restore_backup"])
+        with contextlib.closing(nc.open_commercial_db(self.db_path)) as conn:
+            self.assertEqual(nc.get_commercial_indicators(conn)["prospects_registered"], 1)
+            self.assertEqual(nc.get_prospect(conn, first["id"])["full_name"], "Prospecto Original Recuperable")
+            with self.assertRaises(nc.NotFoundError):
+                nc.get_prospect(conn, second["id"])
+
+        # Rollback: restaurar copia preventiva B y recuperar todos los registros.
+        rollback = nc.restore_backup(recovery["pre_restore_backup"], self.db_path)
+        self.assertTrue(rollback["sha256_verified"])
+        with contextlib.closing(nc.open_commercial_db(self.db_path)) as conn:
+            self.assertEqual(nc.get_commercial_indicators(conn)["prospects_registered"], 2)
+            self.assertEqual(nc.get_prospect(conn, first["id"])["full_name"], "Prospecto Original Recuperable")
+            self.assertEqual(nc.get_prospect(conn, second["id"])["full_name"], "Prospecto Posterior a Respaldo")
+            self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
+
     def test_reversible_migrations_backup_and_restore_cli(self) -> None:
         # Probar migraciones reversibles hacia abajo y hacia arriba
         self.assertEqual(nc.get_current_schema_version(self.conn), 2)
