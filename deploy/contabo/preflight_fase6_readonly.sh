@@ -3,6 +3,8 @@
 # No imprime claves, contenido de bases de datos, ni configuración íntegra.
 # No usa sudo ni modifica servicios, permisos, Nginx o SQLite.
 set -u
+# Convertir CRLF si se ejecuta desde Windows: sed 's/\r$//' < archivo | bash
+# No modificar este archivo sobre el VPS durante una comprobación de solo lectura.
 printf 'NOVOTEC FASE 6 | preflight lectura | %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 printf 'Host: %s\n' "$(hostname 2>/dev/null || printf 'no disponible')"
 
@@ -19,9 +21,14 @@ stat_if_exists() {
 
 section 'Servicios disponibles (solo estado)'
 if command -v systemctl >/dev/null 2>&1; then
-  for svc in nginx.service novotec-comercial.service novotec-seo-backup.timer; do
-    st="$(systemctl is-active "$svc" 2>/dev/null || true)"
-    printf '%s: %s\n' "$svc" "${st:-no disponible}"
+  for svc in nginx.service novotec-seo-stats.service novotec-seo-backup.timer novotec-seo-backup.service novotec-comercial.service; do
+    installed="$(systemctl show "$svc" -p LoadState --value 2>/dev/null || true)"
+    if [ "$installed" = "not-found" ] || [ -z "$installed" ]; then
+      report_status "$svc" 'unidad no instalada o no accesible'
+    else
+      st="$(systemctl is-active "$svc" 2>/dev/null || true)"
+      printf '%s: %s (unidad=%s)\n' "$svc" "${st:-desconocido}" "$installed"
+    fi
   done
 else
   report_status 'systemctl' 'no disponible'
@@ -34,7 +41,7 @@ stat_if_exists /opt/novotec-seo-monitor/data/novotec_seo.db
 stat_if_exists /opt/novotec-seo-monitor/data/novotec_commercial.db
 stat_if_exists /opt/novotec-seo-monitor/backups/commercial
 stat_if_exists /opt/novotec-seo-monitor/secrets/stats_panel.env
-stat_if_exists /etc/nginx/sites-available/stats.novotec.mx
+stat_if_exists /etc/nginx/sites-available/stats.novotec.mx.conf
 
 section 'Nginx: verificación de sintaxis'
 if command -v nginx >/dev/null 2>&1; then
@@ -54,6 +61,12 @@ if command -v ss >/dev/null 2>&1; then
   fi
 else
   report_status 'ss' 'no disponible'
+fi
+
+section 'Estado de sandbox del respaldo SEO (sin contenido ni secretos)'
+if command -v systemctl >/dev/null 2>&1; then
+  sandbox="$(systemctl show novotec-seo-backup.service -p ProtectSystem -p ReadWritePaths --no-pager 2>/dev/null || true)"
+  if [ -n "$sandbox" ]; then printf '%s\n' "$sandbox"; else report_status 'backup sandbox' 'sin datos'; fi
 fi
 
 section 'Seguridad de configuración'
