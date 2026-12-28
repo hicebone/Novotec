@@ -48,8 +48,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación de laptops en Hermosillo y Sonora",
     title: "Reparación de laptops en Hermosillo",
-    seoTitle: "Reparación de Laptops en Hermosillo | Diagnóstico Novotec",
-    description: "Reparación de laptops en Hermosillo: ¿no enciende o falla pantalla, batería, bisagras, carga o calentamiento? Diagnóstico y cotización por WhatsApp.",
+    seoTitle: "Reparación de Laptops en Hermosillo | Cotiza en Novotec",
+    description: "¿Tu laptop no enciende, no carga o se calienta? Diagnóstico de fallas y presupuesto antes de reparar. Atención en Hermosillo con cita. Cotiza por WhatsApp.",
     leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
