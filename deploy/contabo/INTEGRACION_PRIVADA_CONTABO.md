@@ -1,6 +1,6 @@
 # Guía de Integración Privada de Fase 6 en VPS Contabo (`stats.novotec.mx`)
 
-> **Nota de gobernanza**: Este paquete está verificado al 100 % en entorno local aislado y **no modifica el servidor Contabo en producción** hasta contar con autorización expresa del propietario. Ningún archivo, ruta ni base de datos de Fase 6 se publica jamás en GitHub Pages (`novotec.mx`).
+> **Nota de gobernanza**: Este paquete ha superado las pruebas automatizadas disponibles, pero la integración real en Contabo tiene bloqueantes verificados y **no modifica el servidor Contabo en producción** hasta contar con autorización expresa del propietario. Ningún archivo, ruta ni base de datos de Fase 6 se publica jamás en GitHub Pages (`novotec.mx`).
 
 ## 1. Arquitectura de Aislamiento, Usuario `novotec_seo` y Privacidad
 
@@ -8,7 +8,7 @@
    - Todos los procesos de Fase 6 (`novotec-comercial.service`, inicialización CLI, respaldos y lectura desde `stats_server.py`) se ejecutan bajo el usuario y grupo sin privilegios `novotec_seo:novotec_seo` (nunca como `root`).
 2. **Separación física de bases SQLite**:
    - `novotec_seo.db` (`/opt/novotec-seo-monitor/data/novotec_seo.db`): conserva exclusivamente métricas SEO, disponibilidad y eventos anónimos del navegador (`commercial_events`).
-   - `novotec_commercial.db` (`/opt/novotec-seo-monitor/data/novotec_commercial.db`, propietario `novotec_seo:novotec_seo`, permisos `0600`): almacena prospectos, cotizaciones, órdenes de servicio, ingresos cobrados y bitácora de auditoría, protegida por la tabla `commercial_registry_identity` (`NOVOTEC_COMMERCIAL_REGISTRY_V2`). Esta ruta dentro de `/opt/novotec-seo-monitor/data/` es directamente compatible con `ReadWritePaths` de `novotec-seo-backup.service`.
+   - `novotec_commercial.db` (`/opt/novotec-seo-monitor/data/novotec_commercial.db`, propietario `novotec_seo:novotec_seo`, permisos `0600`): almacena prospectos, cotizaciones, órdenes de servicio, ingresos cobrados y bitácora de auditoría, protegida por la tabla `commercial_registry_identity` (`NOVOTEC_COMMERCIAL_REGISTRY_V2`). ATENCIÓN: el diagnóstico del VPS del 28-dic-2026 confirmó que `novotec-seo-backup.service` tiene `ProtectSystem=strict` y solo `ReadWritePaths=/opt/novotec-seo-monitor/backups`; NO incluye `/data`, y el respaldo SEO falla. Corregir y probar el respaldo SEO existente antes de integrar el comercial.
    - Si cualquier proceso intenta apuntar el módulo de Fase 6 hacia `novotec_seo.db`, el motor aborta en modo solo lectura lanzando `InvalidDatabaseIdentityError` sin alterar ni un solo byte.
 3. **Protección de otros servicios del VPS**:
    - El servicio comercial escucha únicamente en `127.0.0.1:8075` (loopback local).
@@ -31,12 +31,7 @@ PANEL_VIEWER_PASS=<GENERAR_CON_PYTHON_SECRETS_TOKEN_URLSAFE_32>
 PANEL_CSRF_SECRET=<GENERAR_CON_PYTHON_SECRETS_TOKEN_HEX_32>
 ```
 
-Asegurar propiedad `root:novotec_seo` y permisos `0640` para que el servicio `novotec_seo` pueda leer las variables sin poder sobrescribir el archivo de secretos:
-
-```bash
-chown root:novotec_seo /opt/novotec-seo-monitor/secrets/stats_panel.env
-chmod 0640 /opt/novotec-seo-monitor/secrets/stats_panel.env
-```
+En el VPS existente, `secrets/` tiene modo `0700` y el archivo `stats_panel.env` es `novotec_seo:novotec_seo` con `0600`. **Conservar estos permisos durante la integración**; no ejecutar `chown`/`chmod` sobre secretos existentes. Antes de agregar variables, preparar respaldo restringido y verificar que no se registren ni impriman contraseñas.
 
 ### Alcance mínimo del rol `viewer`
 
@@ -119,13 +114,13 @@ if comm_db_path.exists():
 
 Esto reemplaza las leyendas `"No registrado (Fase 6)"` por los 9 indicadores reales verificados (`prospects_registered`, `quotes_generated`, `quotes_accepted`, `services_in_progress`, `services_completed`, `services_delivered`, `real_revenue_formatted`, `verified_conversions` y `by_origin`) y enlaza hacia `<a href="/comercial">Abrir gestión comercial completa (Fase 6)</a>`, manteniendo 100 % separados los clics web de `commercial_events`.
 
-### 4.3 Habilitación en Nginx (`/etc/nginx/sites-available/stats.novotec.mx`)
+### 4.3 Habilitación en Nginx (`/etc/nginx/sites-available/stats.novotec.mx.conf`)
 
 1. Respaldar la configuración actual:
    ```bash
-   cp /etc/nginx/sites-available/stats.novotec.mx /etc/nginx/sites-available/stats.novotec.mx.bak.$(date +%Y%m%d_%H%M%S)
+   cp /etc/nginx/sites-available/stats.novotec.mx.conf /etc/nginx/sites-available/stats.novotec.mx.conf.bak.$(date +%Y%m%d_%H%M%S)
    ```
-2. Insertar dentro del bloque `server { listen 443 ssl ... }` de `stats.novotec.mx` las dos ubicaciones definidas en `deploy/contabo/nginx_stats_fase6_snippet.conf` (`/comercial` y `/api/comercial`).
+2. Insertar dentro del bloque `server { listen 443 ssl ... }` de `stats.novotec.mx` las dos ubicaciones definidas en `deploy/contabo/nginx_stats_fase6_snippet.conf` (`/comercial` y `/api/comercial`), **solo después de validar la política real de cabeceras heredadas y que no haya duplicados**.
 3. Validar sintaxis antes de recargar:
    ```bash
    nginx -t && systemctl reload nginx
@@ -133,13 +128,21 @@ Esto reemplaza las leyendas `"No registrado (Fase 6)"` por los 9 indicadores rea
 
 ## 5. Integración en `novotec-seo-backup.timer`
 
-Añadir al script ejecutado por `novotec-seo-backup.service` (que corre bajo `User=novotec_seo` con acceso a `/opt/novotec-seo-monitor/data/` y `/opt/novotec-seo-monitor/backups/`) el respaldo en caliente verificado con `PRAGMA integrity_check`, archivo `.sha256` y permisos `0600`:
+**NO integrar todavía el respaldo comercial al timer SEO.** El servicio `novotec-seo-backup.service` está `failed` (20 y 27 de diciembre de 2026, copias SEO de cero bytes); con `ProtectSystem=strict` no tiene `/data` en `ReadWritePaths`. Primero localizar la causa exacta (journal, sandbox systemd, WAL/SQLite, permisos, destino) y verificar bajo supervisión un respaldo y restauración de prueba del SEO con SHA-256, integridad y limpieza segura de archivos parciales. Solo después, con autorización y control de regresiones, añadir el respaldo en caliente verificado con `PRAGMA integrity_check`, archivo `.sha256` y permisos `0600`:
 
 ```bash
 sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli backup \
   --db /opt/novotec-seo-monitor/data/novotec_commercial.db \
   --out-dir /opt/novotec-seo-monitor/backups/commercial
 ```
+
+### 5.1 Bloqueantes observados en el VPS el 28 de diciembre de 2026
+
+- Servicio real del monitor: `novotec-seo-stats.service`, escucha en `127.0.0.1:8070`.
+- Unidad comercial: no instalada; base comercial y carpeta de respaldos comerciales: todavía no existen.
+- Nginx: vhost existente `stats.novotec.mx.conf`, zona `novotec_stats_panel` presente; puerto `127.0.0.1:8075` disponible.
+- Cabeceras: Nginx ya emite `Referrer-Policy: strict-origin-when-cross-origin`, HSTS, `X-Frame-Options`, `X-Robots-Tag` y otras; la aplicación comercial emite `Referrer-Policy: no-referrer`. El snippet de proxy debe evitar duplicados y dejar una sola política coherente. La política final de privacidad debe validarse por HTTP real antes de abrir acceso.
+- Respaldo SEO semanal: **bloqueante de producción**. No se puede considerar la estrategia de recuperación segura hasta resolverlo y probar una copia útil. Las copias vacías no son respaldos.
 
 ## 6. Protocolo seguro de recuperación y rollback (preparación; NO ejecutar en producción sin autorización)
 
@@ -149,7 +152,7 @@ Antes de modificar archivos o servicios, guardar evidencia de la configuración 
 
 ```bash
 date -Is
-systemctl is-active nginx novotec-seo-monitor.service || true
+systemctl is-active nginx.service novotec-seo-stats.service novotec-seo-backup.service novotec-seo-backup.timer || true
 systemctl list-units --type=service --all 'novotec*'
 stat -c '%U:%G %a %n' /opt/novotec-seo-monitor/data
 nginx -t
@@ -165,8 +168,8 @@ Si el despliegue nuevo causara errores, el rollback **primario** consiste en res
 
 ```bash
 # Ejemplo para ejecutar MANUALMENTE solo con autorización y ruta confirmada:
-# cp /etc/nginx/sites-available/stats.novotec.mx.bak.<TIMESTAMP> \
-#   /etc/nginx/sites-available/stats.novotec.mx
+# cp /etc/nginx/sites-available/stats.novotec.mx.conf.bak.<TIMESTAMP> \
+#   /etc/nginx/sites-available/stats.novotec.mx.conf
 # nginx -t && systemctl reload nginx
 # systemctl stop novotec-comercial.service
 ```
