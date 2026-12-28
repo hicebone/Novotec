@@ -51,7 +51,11 @@ chmod 0640 /opt/novotec-seo-monitor/secrets/stats_panel.env
 1. Copiar el paquete `backend/novotec_comercial/` dentro de `/opt/novotec-seo-monitor/novotec_comercial/` y preparar directorios con propietario `novotec_seo:novotec_seo`:
 
 ```bash
-install -d -o novotec_seo -g novotec_seo -m 0700 /opt/novotec-seo-monitor/data
+# PRECAUCIÓN: este directorio YA existe y es usado por el monitor SEO.
+# Comprobar propietario/permisos; no modificarlos recursivamente.
+stat -c '%U:%G %a %n' /opt/novotec-seo-monitor/data
+test -d /opt/novotec-seo-monitor/data
+# El archivo comercial se crea con permisos privados por su CLI.
 install -d -o novotec_seo -g novotec_seo -m 0700 /opt/novotec-seo-monitor/backups/commercial
 chown -R root:novotec_seo /opt/novotec-seo-monitor/novotec_comercial
 chmod -R u=rwX,g=rX,o= /opt/novotec-seo-monitor/novotec_comercial
@@ -137,23 +141,58 @@ sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli backup \
   --out-dir /opt/novotec-seo-monitor/backups/commercial
 ```
 
-## 6. Protocolo de Restauración y Reversión Inmediata (Rollback)
+## 6. Protocolo seguro de recuperación y rollback (preparación; NO ejecutar en producción sin autorización)
 
-1. **Reversión de Nginx y servicio** (en menos de 30 segundos, sin afectar `stats.novotec.mx` actual):
-   ```bash
-   cp /etc/nginx/sites-available/stats.novotec.mx.bak.<TIMESTAMP> /etc/nginx/sites-available/stats.novotec.mx
-   nginx -t && systemctl reload nginx
-   systemctl stop novotec-comercial.service
-   ```
-2. **Restauración verificada desde respaldo como `novotec_seo`** (valida `.sha256`, `integrity_check`, marcador `NOVOTEC_COMMERCIAL_REGISTRY_V2`, crea respaldo preventivo previo y comprueba `foreign_key_check`):
-   ```bash
-   sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli restore \
-     --backup /opt/novotec-seo-monitor/backups/commercial/novotec_commercial_<STAMP>.db \
-     --target-db /opt/novotec-seo-monitor/data/novotec_commercial.db
-   ```
-3. **Reversión de migraciones de esquema como `novotec_seo`**:
-   ```bash
-   sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli migrate-down \
-     --db /opt/novotec-seo-monitor/data/novotec_commercial.db \
-     --to 1
-   ```
+### 6.1 Preflight obligatorio, en modo solo lectura
+
+Antes de modificar archivos o servicios, guardar evidencia de la configuración actual de Nginx, el estado de los servicios existentes, los permisos del directorio de datos y la versión de los scripts. Los siguientes comandos solo consultan información:
+
+```bash
+date -Is
+systemctl is-active nginx novotec-seo-monitor.service || true
+systemctl list-units --type=service --all 'novotec*'
+stat -c '%U:%G %a %n' /opt/novotec-seo-monitor/data
+nginx -t
+```
+
+Confirmar que `/opt/novotec-seo-monitor/data/` y `novotec_seo.db` continúan disponibles para el monitor SEO. **No aplicar `chmod/chown -R` a ese directorio**: es compartido con componentes ya desplegados. La base `novotec_commercial.db` debe crearse separadamente con permisos `0600`, sin tocar archivos existentes.
+
+Antes de insertar el snippet de Nginx, revisar el `server` TLS actual, las rutas `location` existentes, la zona `limit_req` configurada y que el nuevo servicio no interfiera con otro puerto. No asumir que los nombres de servicios del documento coinciden con los del VPS hasta verificarlos.
+
+### 6.2 Reversión operativa, sin tocar datos comerciales
+
+Si el despliegue nuevo causara errores, el rollback **primario** consiste en restaurar el virtualhost de Nginx respaldado y detener el servicio comercial nuevo. Se requiere acceso administrativo autorizado y verificación explícita de la copia previa.
+
+```bash
+# Ejemplo para ejecutar MANUALMENTE solo con autorización y ruta confirmada:
+# cp /etc/nginx/sites-available/stats.novotec.mx.bak.<TIMESTAMP> \
+#   /etc/nginx/sites-available/stats.novotec.mx
+# nginx -t && systemctl reload nginx
+# systemctl stop novotec-comercial.service
+```
+
+Verificar nuevamente el panel SEO original, TLS, y la ausencia de exposición de datos comerciales. **No borrar ni sobrescribir la base comercial durante un rollback de código o Nginx.** No prometer tiempos de recuperación sin haberlos medido en un ensayo controlado.
+
+### 6.3 Restauración de datos (solo ante pérdida o corrupción comprobada)
+
+La recuperación de SQLite es una **operación distinta** y potencialmente destructiva: requiere suspender todas las escrituras y conexiones a esa base, verificar ruta de origen y destino, confirmar SHA-256 y conservar un respaldo preventivo antes de restaurar. Antes de usar `restore`, ejecutar ensayos con archivos COPIA en un entorno de pruebas y comprobar `PRAGMA integrity_check` y `foreign_key_check`.
+
+```bash
+# PLANTILLA DE REFERENCIA — NO EJECUTAR EN PRODUCCIÓN SIN AUTORIZACIÓN.
+# sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli restore \
+#   --backup /RUTA/AL/RESPALDO_VALIDADO.db \
+#   --target-db /RUTA/A/BASE_COMERCIAL_CONFIRMADA.db
+```
+
+**No ejecutar `migrate-down` como parte de una reversión habitual.** Las migraciones descendentes pueden eliminar tablas o datos. Su uso requiere un respaldo verificado, compatibilidad evaluada y aprobación específica.
+
+### 6.4 Criterios de aceptación previos a producción
+
+- Las 10 URLs públicas de `novotec.mx` conservan disponibilidad e indexación; no se altera GitHub Pages.
+- `stats.novotec.mx` conserva su servicio SEO existente y su base sin modificar.
+- `/comercial` requiere autenticación; `viewer` solo recibe agregados; `admin` puede registrar datos sintéticos.
+- Nginx supera `nginx -t`, conserva HTTPS y cabeceras de seguridad, y el nuevo backend escucha únicamente en `127.0.0.1`.
+- Se ensayó y verificó un respaldo, restauración y rollback *en preproducción*, y se documentó un procedimiento manual de recuperación sin pérdida inesperada.
+- NVDA tiene confirmación de prueba por el propietario; TalkBack queda expresamente para la **última prueba de aceptación**, una vez completadas las restantes revisiones.
+- Cualquier fusión a `main` o modificación real del VPS requiere autorización explícita del propietario.
+
