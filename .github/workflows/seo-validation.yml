@@ -43,6 +43,36 @@ jobs:
           python-version: '3.12'
       - name: Ejecutar suite unitaria e integración de Fase 6
         run: python -m unittest discover -s tests -p "test_*.py" -v
+  fase6-windows-pilot-smoke:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar sintaxis PowerShell del piloto NVDA
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'scripts/piloto-fase6-nvda.ps1').Path,
+            [ref]$tokens, [ref]$errors
+          )
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host 'Sintaxis PowerShell correcta.'
+      - name: Probar inicialización e indicadores en Windows aislado
+        shell: pwsh
+        run: |
+          $db = Join-Path $env:RUNNER_TEMP 'novotec-commercial-pilot.db'
+          python -m backend.novotec_comercial.cli init --db $db
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python -m backend.novotec_comercial.cli indicators --db $db
+          if ($LASTEXITCODE -ne 0) { exit 1 }
   security-audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
