@@ -33,6 +33,7 @@ def safe_backup(source: str | Path, output_dir: str | Path, *, name: str) -> dic
     temp = folder / (stem + ".tmp")
     temp_hash = folder / (stem + ".sha256.tmp")
     completed = False
+    created_final = False
     try:
         fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         os.close(fd)
@@ -55,12 +56,10 @@ def safe_backup(source: str | Path, output_dir: str | Path, *, name: str) -> dic
             os.fsync(out.fileno())
         with temp.open("rb") as read_back:
             os.fsync(read_back.fileno())
-        # No sobrescribir deliberadamente un backup existente. La unicidad
-        # incluye timestamp de llamada en el nombre oficial controlado arriba.
-        if final.exists() or checksum_path.exists():
-            raise FileExistsError("Destino ya existe")
-        os.replace(temp, final)
-        os.replace(temp_hash, checksum_path)
+        # Enlace exclusivo: no pisa otro archivo que aparezca entre comprobaciones.
+        os.link(temp, final)
+        created_final = True
+        os.link(temp_hash, checksum_path)
         completed = True
         return {"backup": str(final), "sha256_file": str(checksum_path), "sha256": digest}
     finally:
@@ -68,5 +67,5 @@ def safe_backup(source: str | Path, output_dir: str | Path, *, name: str) -> dic
         temp_hash.unlink(missing_ok=True)
         # Si falla tras la primera publicación, retirar el par incompleto
         # para no anunciar un respaldo sin checksum.
-        if not completed and final.exists() and not checksum_path.exists():
+        if not completed and created_final:
             final.unlink(missing_ok=True)
