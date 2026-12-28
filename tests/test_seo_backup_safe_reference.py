@@ -35,7 +35,7 @@ class SafeSEOBackupTests(unittest.TestCase):
             self.assertEqual(c.execute("SELECT value FROM demo").fetchone()[0], "ficticio")
 
     def test_source_failure_does_not_publish_partial_backup(self):
-        with patch("scripts.seo_backup_safe_reference.sqlite3.Connection.backup", side_effect=sqlite3.OperationalError("unable to open database file")):
+        with patch("scripts.seo_backup_safe_reference.sqlite3.connect", side_effect=sqlite3.OperationalError("unable to open database file")):
             with self.assertRaises(sqlite3.OperationalError):
                 safe_backup(self.db, self.folder, name="novotec_seo_20261228_000001.db")
         self.assertEqual(list(self.folder.iterdir()), [])
