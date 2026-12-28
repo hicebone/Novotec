@@ -136,6 +136,8 @@ sudo -u novotec_seo /usr/bin/python3 -m novotec_comercial.cli backup \
   --out-dir /opt/novotec-seo-monitor/backups/commercial
 ```
 
+La reparación del respaldo SEO existente debe seguir el plan controlado en [REPARACION_BACKUP_SEO_PREFASE6.md](./REPARACION_BACKUP_SEO_PREFASE6.md). **Ese plan no autoriza a ejecutar cambios en Contabo.**
+
 ### 5.1 Bloqueantes observados en el VPS el 28 de diciembre de 2026
 
 - Servicio real del monitor: `novotec-seo-stats.service`, escucha en `127.0.0.1:8070`.
