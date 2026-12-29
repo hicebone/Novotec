@@ -718,9 +718,9 @@ def render_commercial_section_fragment(
           </div>
 
           <div class="field">
-            <label for="pros-notes">Observaciones iniciales (opcional)</label>
+            <label for="pros-notes">Observaciones y motivo de descarte (opcional)</label>
             <textarea id="pros-notes" name="notes" rows="2" maxlength="1000"{_aria_attrs('pros-notes', 'pros-notes-help')}>{_esc(_val('prospect', 'notes', edit_prospect))}</textarea>
-            <span id="pros-notes-help" class="field-help">No ingresar contraseñas del equipo ni números de tarjeta o CLABE.</span>
+            <span id="pros-notes-help" class="field-help">Si el estado es «Descartado», anota la razón al principio: Distancia, Precio, Refacción no disponible, Eligió otro negocio u Otro. Ejemplo: «Distancia: solicitó batería para laptop, buscará un negocio más cercano. Sin cotización ni venta». No ingresar contraseñas del equipo ni números de tarjeta o CLABE.</span>
             {_field_err_html('pros-notes')}
           </div>
 
