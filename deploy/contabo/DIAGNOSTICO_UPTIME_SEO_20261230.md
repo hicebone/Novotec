@@ -64,3 +64,15 @@ El informe remoto inspeccionó `reporter.py`, `analyzer.py`, `db.py` y `cli.py` 
 2. **Respaldos:** añadir vigilancia persistente de la fecha de última copia **verificada**, tamaño positivo, integridad y SHA-256 cuando corresponda; marcar copias vacías dentro de los últimos catorce días y alertar si no hay copia útil en ocho días (ciclo semanal + margen). Registrar intentos y errores de `cmd_backup()` para no perder el historial tras reinicios.
 3. **Reporte:** la sección de problemas debe diferenciar disponibilidad del sitio, problema DNS local del monitor e **incidente de recuperación/respaldos**. No proclamar "sin problemas críticos" si faltan respaldos útiles recientes.
 4. **Implementación segura:** el código real de `novotec_seo_monitor` está en Contabo y no en el repositorio web. Primero crear parche sobre una copia versionada de ese proyecto, ensayar en sandbox y luego solicitar autorización independiente para tocar producción. El PR #30 es solo preparación; TalkBack sigue al final.
+
+
+## Prototipo probado de alerta de respaldos (sin despliegue)
+
+El repositorio web contiene `scripts/seo_backup_health_reference.py` y `tests/test_seo_backup_health_reference.py`. La función `check_backup_health(folder, now=...)` **solo inspecciona archivos**, no abre SQLite, no consulta systemd y no crea archivos de salida. Sus controles son:
+
+- directorio ausente, ninguna copia, copias vacías recientes (ventana de 14 días), hash SHA-256 malformado o que no coincide;
+- última copia cuyo SHA-256 pudo verificarse con antigüedad mayor a 8 días;
+- copias históricas sin manifiesto: `unverified`, **no afirmar corrupción**, pero tampoco afirmar que hay respaldo íntegro comprobado;
+- resultado `checksum_verified_only` NO es certificación de integridad SQLite ni de recuperabilidad, que requiere `PRAGMA integrity_check` y restauración sobre copia aislada.
+
+**Integración futura:** el monitor real `novotec_seo_monitor` reside en el VPS y no forma parte de este repositorio. No insertar directamente el módulo de referencia en el servicio de producción. Primero revisar el código de `reporter.py` y reproducir los estados en un entorno aislado; posteriormente, aprobar por separado el parche de la Sección 9. La comprobación de archivos no sustituye un registro persistente de cada ejecución exitosa o fallida del timer.
