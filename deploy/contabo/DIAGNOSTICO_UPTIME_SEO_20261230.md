@@ -34,3 +34,33 @@ El informe además incluye una carga de `/administrator/indexphp`, que puede ser
 - Comprobar si el reporte SEO oculta el incidente de backup por omisión de monitorización y diseñar una verificación sin falsos positivos.
 - **No corregir automáticamente Nginx, DNS, systemd, permisos, SQLite ni Fase 6**. Una implementación posterior exige revisión, tests y autorización separada.
 - Mantener PR #30 draft y TalkBack reservado a la última prueba.
+
+
+## Resultado del diagnóstico real del VPS (reporte de Antigravity del 30-dic-2026)
+
+**Estado:** dos comprobaciones identificadas; causa correlacionada con reinicio y DNS del VPS. El diagnóstico se basa en los registros descritos por Antigravity y suministrados por el propietario; no hubo acceso SSH desde esta sesión.
+
+- Consulta del informe: `db.py:233-256`, `get_recent_uptime_stats(limit=200)`, sobre `uptime_checks ORDER BY id DESC LIMIT 200`.
+- Fallo **3813**, `2026-12-29T14:29:25.500250-07:00`: `https://novotec.mx/`, `status_code=NULL`, `ok=0`, `response_ms=20030.43`. `NameResolutionError`: `[Errno -3] Temporary failure in name resolution`.
+- Fallo **3814**, misma hora: `https://novotec.mx/nvda-expert/`, `status_code=NULL`, `ok=0`, `response_ms=20036.24`. Mismo error DNS.
+- `uptime -s` y `last reboot`: reinicio del VPS a `2026-12-29 22:27:23 CET` (14:27:23 Hermosillo), kernel `6.8.0-147-generic` a `6.8.0-155-generic`.
+- Registros de `systemd-resolved`: modo de resolución DNS degradado durante el arranque; la prueba fallida se ejecutó aproximadamente dos minutos después del reinicio.
+- Antes del reinicio (`id=3811/3812`, 14:26 MST) ambas URLs entregaron HTTP 200; siguiente ciclo (`id=3815/3816`, 14:44 MST) HTTP 200.
+- Las dos duraciones suman **40066.67 ms**; distribuidas entre 200 observaciones, explican aproximadamente **200.33 ms** del promedio anómalo. No demuestra lentitud persistente del sitio.
+- El umbral `alert_consecutive_failures=3` no se alcanzó: una falla por URL en un único ciclo.
+- `/administrator/indexphp` proviene de `commercial_events`, no de `uptime_checks`. Es compatible con exploración automatizada, sin evidencia aquí de compromiso.
+
+### Omisión de respaldo en el reporte
+
+El informe remoto inspeccionó `reporter.py`, `analyzer.py`, `db.py` y `cli.py` del monitor instalado: la Sección 9 actualmente agrupa alertas NVDA, SEO e indexación, **pero no verifica respaldos**. Por ello su frase "No se detectaron problemas tecnicos criticos" **no cubre** `novotec-seo-backup.service`.
+
+- Archivos inválidos: `novotec_seo_20261220_030051.db` y `novotec_seo_20261227_030007.db`, tamaño 0 bytes.
+- Última copia válida reportada: `novotec_seo_20261217_111243.db`, aproximadamente 388 KiB, con trece días de antigüedad al corte.
+- Después del reinicio `systemctl is-active novotec-seo-backup.service` puede mostrar `inactive` aunque el último ciclo semanal falló. **No usar solo la actividad de systemd como indicador de salud del respaldo.**
+
+### Cambios propuestos, todavía NO aplicados
+
+1. **Uptime:** documentar en los reportes los fallos individuales recientes con fecha, URL, error clasificado y latencia. Se recomienda evaluar `After=network-online.target systemd-resolved.service` y `Wants=network-online.target` del checker, pero estas dependencias **no garantizan** una resolución DNS estable después del arranque; agregar un control de disponibilidad DNS o reintento acotado que distinga `DNS_LOCAL` de `HTTP_5XX` sin borrar el hecho del fallo.
+2. **Respaldos:** añadir vigilancia persistente de la fecha de última copia **verificada**, tamaño positivo, integridad y SHA-256 cuando corresponda; marcar copias vacías dentro de los últimos catorce días y alertar si no hay copia útil en ocho días (ciclo semanal + margen). Registrar intentos y errores de `cmd_backup()` para no perder el historial tras reinicios.
+3. **Reporte:** la sección de problemas debe diferenciar disponibilidad del sitio, problema DNS local del monitor e **incidente de recuperación/respaldos**. No proclamar "sin problemas críticos" si faltan respaldos útiles recientes.
+4. **Implementación segura:** el código real de `novotec_seo_monitor` está en Contabo y no en el repositorio web. Primero crear parche sobre una copia versionada de ese proyecto, ensayar en sandbox y luego solicitar autorización independiente para tocar producción. El PR #30 es solo preparación; TalkBack sigue al final.
