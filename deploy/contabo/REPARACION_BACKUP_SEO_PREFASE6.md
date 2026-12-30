@@ -32,6 +32,17 @@ El informe entregado por el propietario documenta:
 
 3. Añadir pruebas automatizadas para: respaldo correcto; falla inducida sin archivo final de cero bytes; checksum correcto; `integrity_check`; restauración sobre **copia aislada**, nunca sobre la base SEO operativa; permisos privados del nuevo respaldo.
 
+## Evidencia de pruebas aisladas de referencia
+
+El repositorio web contiene `scripts/seo_backup_safe_reference.py` y `tests/test_seo_backup_safe_reference.py`. No sustituyen el CLI SEO real del VPS.
+
+Las pruebas cubren ahora:
+- Copia íntegra y restaurable, `sha256` y negativa a sobrescribir respaldos.
+- Error al abrir SQLite y **error producido durante** `src_conn.backup(dst_conn)`, incluso con un archivo SQLite parcial ya escrito: el respaldo final no debe publicarse.
+- Lectura de una base WAL tras cerrarse la última conexión, sin `-wal`/`-shm` preexistentes, en un **directorio de pruebas escribible**.
+
+**Límite de cobertura:** ninguna de estas pruebas reproduce `ProtectSystem=strict` ni la política `ReadWritePaths` del VPS; una prueba WAL exitosa en el runner no elimina el bloqueante de Contabo. Para validación final se necesita ensayo bajo sandbox `systemd` equivalente y prueba de restauración.
+
 ## Puertas de seguridad para la reparación de Contabo
 
 **ANTES DE CUALQUIER CAMBIO** (requiere autorización explícita de reparación operativa):
