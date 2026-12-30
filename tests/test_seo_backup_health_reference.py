@@ -61,6 +61,30 @@ class BackupHealthTests(unittest.TestCase):
         self.assertEqual(report["entries"][0]["verification"], "unverified")
         self.assertIn("NO_CHECKSUM_VERIFIED_BACKUP", report["alerts"])
 
+    def test_future_dated_checksum_cannot_count_as_current_backup(self):
+        self.write_backup("novotec_seo_20270102_111243.db", b"synthetic",
+                          age_days=-3, digest=True)
+        report = check_backup_health(self.folder, now=NOW)
+        self.assertIn("BACKUP_FUTURE_TIMESTAMP", report["alerts"])
+        self.assertIn("NO_CHECKSUM_VERIFIED_BACKUP", report["alerts"])
+        self.assertIsNone(report["last_verified"])
+
+    def test_invalid_recent_backup_is_not_masked_by_valid_older_one(self):
+        self.write_backup("novotec_seo_20261230_111243.db", b"good", 0, digest=True)
+        self.write_backup("novotec_seo_20261227_030007.db", b"", 3)
+        report = check_backup_health(self.folder, now=NOW)
+        self.assertIn("BACKUP_EMPTY_RECENT", report["alerts"])
+        self.assertEqual(report["status"], "critical")
+
+    def test_checksum_manifest_wrong_filename(self):
+        p = self.write_backup("novotec_seo_20261229_111243.db", b"synthetic",
+                              1, digest=True)
+        (self.folder / (p.name + ".sha256")).write_text(
+            f"{sha256(b'synthetic').hexdigest()}  novotec_seo_20261220_030051.db\\n",
+            encoding="ascii")
+        report = check_backup_health(self.folder, now=NOW)
+        self.assertIn("BACKUP_CHECKSUM_INVALID", report["alerts"])
+
     def test_missing_directory(self):
         report = check_backup_health(self.folder / "missing", now=NOW)
         self.assertIn("BACKUP_DIR_MISSING", report["alerts"])
