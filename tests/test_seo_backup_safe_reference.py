@@ -1,6 +1,7 @@
 """Pruebas aisladas del respaldo SEO de referencia (sin acceso al VPS)."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import sqlite3
 import tempfile
@@ -19,10 +20,11 @@ class SafeSEOBackupTests(unittest.TestCase):
         self.db = self.root / "novotec_seo.db"
         self.folder = self.root / "backups"
         self.folder.mkdir()
-        with sqlite3.connect(self.db) as c:
+        with contextlib.closing(sqlite3.connect(self.db)) as c:
+            c.execute("PRAGMA journal_mode=WAL")
             c.execute("CREATE TABLE demo (id INTEGER PRIMARY KEY, value TEXT)")
             c.execute("INSERT INTO demo(value) VALUES ('ficticio')")
-            c.execute("PRAGMA journal_mode=WAL")
+            c.commit()
 
     def test_backup_restorable_and_checksum(self):
         result = safe_backup(self.db, self.folder, name="novotec_seo_20261228_000000.db")
@@ -39,6 +41,44 @@ class SafeSEOBackupTests(unittest.TestCase):
             with self.assertRaises(sqlite3.OperationalError):
                 safe_backup(self.db, self.folder, name="novotec_seo_20261228_000001.db")
         self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_failure_during_sqlite_backup_does_not_publish_partial(self):
+        """Reproduce el fallo justo en src_conn.backup(dst_conn), tras crear el destino."""
+        real_connect = sqlite3.connect
+
+        class FailDuringBackup:
+            def __init__(self, original):
+                self.original = original
+
+            def backup(self, destination):
+                destination.execute("CREATE TABLE partial (id INTEGER)")
+                destination.commit()
+                raise sqlite3.OperationalError("unable to open database file")
+
+            def close(self):
+                self.original.close()
+
+        def connect_with_mid_copy_error(*args, **kwargs):
+            conn = real_connect(*args, **kwargs)
+            if kwargs.get("uri") is True:
+                return FailDuringBackup(conn)
+            return conn
+
+        with patch(
+            "scripts.seo_backup_safe_reference.sqlite3.connect",
+            side_effect=connect_with_mid_copy_error,
+        ):
+            with self.assertRaises(sqlite3.OperationalError):
+                safe_backup(self.db, self.folder, name="novotec_seo_20261228_000003.db")
+        self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_wal_reader_without_preexisting_shm_in_writable_sandbox(self):
+        """Prueba funcional WAL sin shm; no simula las restricciones de systemd."""
+        self.assertFalse(Path(str(self.db) + "-shm").exists())
+        self.assertFalse(Path(str(self.db) + "-wal").exists())
+        result = safe_backup(self.db, self.folder, name="novotec_seo_20261228_000004.db")
+        with contextlib.closing(sqlite3.connect(result["backup"])) as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM demo").fetchone()[0], 1)
 
     def test_does_not_overwrite_previous_backup(self):
         safe_backup(self.db, self.folder, name="novotec_seo_20261228_000002.db")
