@@ -80,7 +80,7 @@ class BackupHealthTests(unittest.TestCase):
         p = self.write_backup("novotec_seo_20261229_111243.db", b"synthetic",
                               1, digest=True)
         (self.folder / (p.name + ".sha256")).write_text(
-            f"{sha256(b'synthetic').hexdigest()}  novotec_seo_20261220_030051.db\\n",
+            f"{sha256(b'synthetic').hexdigest()}  novotec_seo_20261220_030051.db\n",
             encoding="ascii")
         report = check_backup_health(self.folder, now=NOW)
         self.assertIn("BACKUP_CHECKSUM_INVALID", report["alerts"])
