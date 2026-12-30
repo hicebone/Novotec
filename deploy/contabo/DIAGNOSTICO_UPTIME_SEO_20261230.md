@@ -76,3 +76,20 @@ El repositorio web contiene `scripts/seo_backup_health_reference.py` y `tests/te
 - resultado `checksum_verified_only` NO es certificación de integridad SQLite ni de recuperabilidad, que requiere `PRAGMA integrity_check` y restauración sobre copia aislada.
 
 **Integración futura:** el monitor real `novotec_seo_monitor` reside en el VPS y no forma parte de este repositorio. No insertar directamente el módulo de referencia en el servicio de producción. Primero revisar el código de `reporter.py` y reproducir los estados en un entorno aislado; posteriormente, aprobar por separado el parche de la Sección 9. La comprobación de archivos no sustituye un registro persistente de cada ejecución exitosa o fallida del timer.
+
+
+## Revisión defensiva del prototipo de alerta (30-dic-2026)
+
+La rutina de referencia ya detecta el caso de un archivo con `mtime` más de **cinco minutos en el futuro** mediante `BACKUP_FUTURE_TIMESTAMP`, y **no usa esos archivos para establecer frescura del último respaldo verificado**. Las pruebas cubren asimismo que una copia reciente de cero bytes siga disparando alerta incluso si existe otra copia con hash correcto, y que un manifiesto SHA-256 que apunte a otro nombre de archivo sea inválido.
+
+**Límite:** el monitor de referencia se basa en `mtime` y SHA-256, no valida `PRAGMA integrity_check` ni prueba una recuperación. Un `mtime` puede cambiar con copias o restauraciones y no equivale necesariamente a fecha de ejecución; cuando el CLI real incorpore un registro persistente de corridas, preferir ese registro para calcular antigüedad y cruzarlo con manifiestos e integridad.
+
+### Ensayo de aceptación en un entorno aislado del monitor real
+
+1. En Contabo, confirmar ruta y versión de los archivos reales `cli.py`, `reporter.py`, `db.py`, `monitors.py` y de la unidad `novotec-seo-backup.service`. Copiar **solo fuentes de código y configuración sanitizada** a un directorio de trabajo separado; nunca subir base real, secretos o credenciales a GitHub.
+2. Preparar una SQLite ficticia con WAL activo y sin `-shm` preexistente; reproducir exactamente la cuenta, permisos y restricciones `ProtectSystem=strict`/`ReadWritePaths` del servicio mediante `systemd-run` **en una ruta aislada que no comparta la base de producción**. Primero observar que falla como la configuración anterior y después confirmar que la configuración propuesta funciona.
+3. Aplicar `safe_backup` a esa SQLite ficticia; comprobar archivo final privado 0600, hash coincidente, `integrity_check=ok` y restauración solo a otro directorio ficticio. Forzar error durante `sqlite3.Connection.backup` y validar ausencia de copias finales de cero bytes.
+4. Introducir copias ficticias de 0 B, desactualizadas, sin hash y con hash incorrecto; demostrar que `check_backup_health` marca alerta. Probar Sección 9 del reporte en **modo de pruebas** e inspeccionar que no se anuncie «No hay problemas» si la última copia válida ha expirado.
+5. Verificar que nada se escribe ni se reinicia fuera del entorno ficticio, y presentar evidencias y un diff revisable antes de considerar cambios en la unidad real. No habilitar en producción ni el servicio comercial ni el nuevo monitor durante el ensayo.
+
+**Puerta de autorización:** ejecutar estas acciones de sandbox solo con acceso aprobado al VPS y rutas confirmadas; la documentación y los commits de GitHub no autorizan modificar servicios ni directorios de producción. La decisión sobre arreglar el servicio real se trata por separado y debe preservar los datos actuales.
