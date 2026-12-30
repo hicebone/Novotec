@@ -41,7 +41,12 @@ def check_backup_health(folder: str | Path, *, now: datetime,
             file_stat = p.stat()
             file_time = datetime.fromtimestamp(file_stat.st_mtime, timezone.utc)
             age = now.astimezone(timezone.utc) - file_time
-            recent = age <= timedelta(days=invalid_window_days)
+            recent = timedelta(0) <= age <= timedelta(days=invalid_window_days)
+            # Una fecha futura puede hacer pasar una copia vieja por reciente.
+            # Aceptar hasta 5 minutos de desfase de reloj entre sistemas.
+            future_dated = age < -timedelta(minutes=5)
+            if future_dated:
+                alerts.append("BACKUP_FUTURE_TIMESTAMP")
             entry: dict[str, Any] = {"name": p.name, "bytes": file_stat.st_size,
                                      "timestamp": file_time.isoformat(),
                                      "verification": "unverified"}
@@ -80,7 +85,9 @@ def check_backup_health(folder: str | Path, *, now: datetime,
         return {"status": "critical", "alerts": ["BACKUP_INSPECTION_ERROR"],
                 "last_verified": None, "entries": entries}
 
-    verified = [e for e in entries if e["verification"] == "verified_checksum"]
+    # Ni siquiera un checksum correcto demuestra frescura si el reloj es futuro.
+    verified = [e for e in entries if e["verification"] == "verified_checksum"
+                and datetime.fromisoformat(e["timestamp"]) <= now.astimezone(timezone.utc) + timedelta(minutes=5)]
     last_verified = max(verified, key=lambda e: e["timestamp"], default=None)
     if not last_verified:
         alerts.append("NO_CHECKSUM_VERIFIED_BACKUP")
