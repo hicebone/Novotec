@@ -13,6 +13,17 @@ node_modules - copia/
 .env.*
 !.env.example
 
+# Databases, commercial records and private backups (never publish)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+secrets/
+commercial_data/
+informes_egm_*/
+
 # Local reports, backups and temporary files
 INFORMES_GENTLE_AI/
 *_respaldo*
@@ -28,3 +39,8 @@ Thumbs.db
 audit-full.json
 audit-production.json
 .vite/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

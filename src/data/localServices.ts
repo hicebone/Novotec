@@ -48,8 +48,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación de laptops en Hermosillo y Sonora",
     title: "Reparación de laptops en Hermosillo",
-    seoTitle: "Reparación de Laptops en Hermosillo | Diagnóstico Novotec",
-    description: "¿Tu laptop no enciende, se calienta o muestra pantalla azul? Revisamos la falla por componente en Hermosillo. Solicita diagnóstico y cotización por WhatsApp.",
+    seoTitle: "Reparación de Laptops en Hermosillo | Cotiza en Novotec",
+    description: "¿Tu laptop no enciende, no carga o se calienta? Diagnóstico de fallas y presupuesto antes de reparar. Atención en Hermosillo con cita. Cotiza por WhatsApp.",
     leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
@@ -63,6 +63,7 @@ export const localServices: LocalService[] = [
     },
     symptoms: [
       "Laptop que no enciende, no carga o tiene falso contacto en el conector",
+      "Batería que dura poco, no carga o provoca apagados al desconectar el cargador",
       "Pantalla rota, con líneas, parpadeo o sin iluminación",
       "Bisagras sueltas, carcasa abriéndose al cerrar o teclado con fallas",
       "Sobrecalentamiento, ventilador ruidoso y apagados repentinos",
@@ -117,6 +118,14 @@ export const localServices: LocalService[] = [
         answer: "El costo depende de la falla y de si requiere refacciones. Primero revisamos síntomas y componentes; te explicamos el diagnóstico y solicitamos tu autorización antes de instalar piezas. Puedes enviar el modelo y los síntomas por WhatsApp para iniciar la valoración."
       },
       {
+        question: "¿Cuánto tarda el diagnóstico de una laptop?",
+        answer: "Depende de los síntomas, las pruebas necesarias y la disponibilidad de atención. Al conocer el modelo y la falla te indicamos un plazo estimado, sin cambiar piezas antes de tu autorización."
+      },
+      {
+        question: "¿Ofrecen garantía en la reparación de laptops?",
+        answer: "Sí. Los trabajos realizados y las refacciones instaladas cuentan con garantía por escrito conforme al alcance acordado del servicio."
+      },
+      {
         question: "¿Respaldan mis archivos antes de reparar una laptop?", 
         answer: "Cuando el almacenamiento está sano y el trabajo implica riesgo o cambio de sistema, te proponemos respaldo previo acordado antes de intervenir."
       }
@@ -135,7 +144,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Reparación y servicio técnico de computadoras en Hermosillo",
     title: "Reparación y servicio técnico de computadoras en Hermosillo",
     seoTitle: "Reparación de Computadoras en Hermosillo | Novotec",
-    description: "¿Tu PC no enciende, se reinicia o muestra pantalla azul? Reparación de computadoras en Hermosillo, a domicilio según la falla o con cita. Cotiza por WhatsApp.",
+    description: "¿Tu PC no enciende, se reinicia o da pantalla azul? Reparación de computadoras en Hermosillo a domicilio o con cita. Cotiza diagnóstico por WhatsApp.",
     leadSummary: "Servicio técnico integral y reparación de computadoras en Hermosillo y Sonora para hogar, oficina, comercio y PC gamer, con atención a domicilio o por cita programada.",
     intro: "Los apagones súbitos, la falta de señal en el monitor o la pantalla azul en una PC de escritorio suelen deberse a fuente de poder, RAM, gráfica o polvo acumulado por el calor local. Revisamos cada componente con transparencia antes de cotizar piezas.",
     intentSection: {
@@ -219,10 +228,10 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Instalación de SSD y optimización de computadoras en Hermosillo",
     title: "Instalación de SSD y optimización de computadoras lentas en Hermosillo",
-    seoTitle: "Optimización Windows y SSD en Hermosillo | Novotec",
-    description: "Optimización de Windows 10 y 11 por $299 MXN en Hermosillo. Mejoramos inicio y configuración según tu equipo. SSD y RAM se cotizan aparte. Escríbenos.",
+    seoTitle: "Optimización Windows 10/11 y SSD en Hermosillo | Novotec",
+    description: "Optimización de Windows 10 y 11 por $299 MXN en Hermosillo. Instalación o actualización de SSD sin perder archivos (cotizada aparte) por WhatsApp.",
     leadSummary: "¿Windows 10 u 11 tarda mucho en iniciar? Promoción de optimización de Windows por $299 MXN en Hermosillo. Evaluamos el equipo y mejoramos el inicio y la configuración sin prometer resultados imposibles. SSD, RAM y refacciones se cotizan por separado.",
-    intro: "Cuando el Administrador de tareas marca disco al 100% constante o los programas se congelan, el cuello de botella suele ser un disco duro mecánico antiguo o poca RAM. Revisamos compatibilidad física y salud SMART antes de migrar.",
+    intro: "Cuando el Administrador de tareas marca disco al 100% constante o los programas se congelan, el cuello de botella suele ser un disco duro mecánico antiguo o poca RAM. Realizamos optimización de Windows 10 y 11, así como instalación y actualización de SSD SATA o M.2 NVMe con migración ordenada de tus archivos previa revisión SMART.",
     intentSection: {
       heading: "Quiero cambiar mi disco duro por un SSD sin perder mis archivos",
       summary: "Elegimos entre clonación directa o instalación limpia según la salud real de tu unidad actual:",
@@ -308,7 +317,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Eliminación de virus y malware en Hermosillo",
     title: "Eliminación de virus y limpieza de malware en Hermosillo",
     seoTitle: "Eliminación de Virus y Malware en Hermosillo | Novotec",
-    description: "¿Ventanas emergentes, navegador alterado o USB con accesos directos? Eliminación de virus en Hermosillo protegiendo tus documentos. Cotiza por WhatsApp.",
+    description: "Eliminación de virus, malware y ventanas emergentes en Hermosillo resguardando tus documentos y limpiando memorias USB. Cotiza revisión por WhatsApp.",
     leadSummary: "Desinfección profunda de virus, adware y secuestro de navegador en Hermosillo priorizando limpiar sin formatear cuando Windows conserva su integridad.",
     intro: "Los anuncios invasivos, extensiones ocultas y USB llenas de accesos directos ponen en riesgo tus cuentas y archivos. Depuramos tareas programadas, navegadores y memorias USB; si es un caso leve de navegador, podemos evaluarlo también en soporte remoto.",
     intentSection: {
@@ -379,8 +388,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Formateo e instalación de Windows en Hermosillo",
     title: "Formateo e Instalación de Windows en Hermosillo",
-    seoTitle: "Formateo e Instalación de Windows en Hermosillo | Novotec",
-    description: "Formateo e instalación de Windows en Hermosillo sin borrar tus archivos: respaldo previo verificado, drivers oficiales y equipo listo para trabajar.",
+    seoTitle: "Instalación de Windows 10 y 11 en Hermosillo | Novotec",
+    description: "Formateo e instalación de Windows 10 y 11 en Hermosillo con respaldo previo de tus archivos y drivers oficiales listos. Cotiza hoy por WhatsApp.",
     leadSummary: "Formateo limpio e instalación profesional de Windows en Hermosillo con respaldo previo verificado de documentos, controladores oficiales y opción conjunta de disco SSD.",
     intro: "Cuando necesitas instalar Windows desde cero por actualizaciones dañadas, pantalla azul persistente o estreno de SSD, confirmamos contigo qué carpetas se respaldan antes de tocar la partición y dejamos controladores oficiales funcionando.",
     intentSection: {
@@ -452,7 +461,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Recuperación de datos y archivos en Hermosillo",
     title: "Recuperación de datos y rescate de archivos en Hermosillo",
     seoTitle: "Recuperación de Datos y Archivos en Hermosillo | Novotec",
-    description: "¿Necesitas recuperar archivos de disco duro, SSD o USB en Hermosillo? Evaluación lógica sin formatear el medio original y trato confidencial. Consulta hoy.",
+    description: "¿Perdiste archivos en disco duro, SSD o USB? No lo formatees: evaluación confidencial de recuperación de datos en Hermosillo. Escríbenos por WhatsApp.",
     leadSummary: "Rescate lógico y respaldo confidencial de fotografías, documentos y bases de trabajo en Hermosillo con protocolo no destructivo y más de 25 años de criterio técnico.",
     intro: "Si Windows pide formatear una memoria USB o desaparecieron carpetas importantes, cada nueva escritura sobrescribe datos útiles. Evaluamos primero la recuperabilidad lógica antes de cotizar el rescate, con honestidad sobre límites físicos o de SSD.",
     intentSection: {
@@ -517,7 +526,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Soporte técnico remoto en español para México y Latinoamérica",
     title: "Soporte técnico remoto en español para México y Latinoamérica",
     seoTitle: "Soporte Técnico Remoto en México y LATAM | Novotec",
-    description: "¿Soporte técnico remoto en español? Resolvemos errores de Windows, impresoras y NVDA desde Hermosillo para México y Latinoamérica por sesión supervisada.",
+    description: "Soporte técnico remoto en español desde Hermosillo para México y LATAM: Windows, impresoras y NVDA en sesión supervisada. Solicítala por WhatsApp.",
     leadSummary: "Asistencia técnica remota en español mediante sesión única supervisada desde Hermosillo para todo México y Latinoamérica: software, impresoras, Windows y lector de pantalla NVDA.",
     intro: "Respaldado por más de 25 años de experiencia técnica y certificación NVDA Expert 2025 (#00917), este servicio atiende fallas de configuración a distancia sin acceso desatendido posterior. Las reparaciones físicas presenciales se realizan exclusivamente en Hermosillo y Sonora.",
     intentSection: {
@@ -581,7 +590,7 @@ export const localServices: LocalService[] = [
     schemaServiceName: "Configuración y soporte de redes Wi-Fi en Hermosillo",
     title: "Configuración y soporte de redes Wi-Fi en Hermosillo",
     seoTitle: "Redes Wi-Fi e Impresoras en Hermosillo | Novotec",
-    description: "Configuración y soporte de redes Wi-Fi a domicilio en Hermosillo: zonas sin señal, routers, repetidores e impresoras compartidas en casa u oficina.",
+    description: "Soporte de redes Wi-Fi a domicilio en Hermosillo: zonas sin señal, routers, repetidores e impresoras compartidas en casa u oficina. Cotiza por WhatsApp.",
     leadSummary: "Atención a domicilio en Hermosillo para resolver zonas sin cobertura Wi-Fi, caídas por interferencia y configuración estable de impresoras compartidas en casa u oficina.",
     intro: "Agregar repetidores sin diagnóstico suele empeorar la latencia. Medimos señal, bandas 2.4 y 5 GHz, adaptadores de tus computadoras y comunicación con impresoras en red para estabilizar tu trabajo diario.",
     intentSection: {

@@ -244,7 +244,7 @@ const breadcrumbNode = pageType === "service" ? {
   "@id": `${canonicalUrl}#breadcrumb`,
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Inicio", "item": `${siteUrl}/`},
-    {"@type": "ListItem", "position": 2, "name": pageTitle, "item": canonicalUrl}
+    {"@type": "ListItem", "position": 2, "name": schemaServiceName || pageTitle, "item": canonicalUrl}
   ]
 } : pageType === "nvda-expert"
   ? {

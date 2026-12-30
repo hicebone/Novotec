@@ -9,6 +9,21 @@ const root = resolve('dist');
 const slugs = ['reparacion-de-laptops','reparacion-de-computadoras','optimizacion-de-computadoras','eliminacion-de-virus','instalacion-de-windows','recuperacion-de-datos','soporte-tecnico-remoto','redes-wifi'];
 const routes = ['/', '/nvda-expert/', ...slugs.map(s => '/' + s + '/')];
 const origin = 'https://novotec.mx';
+
+const forbiddenDistExt = /\.(db|db-wal|db-shm|sqlite|sqlite3|py|env|sql)$/i;
+async function verifyDistSecurity(dir, relPrefix = '') {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const relPath = `${relPrefix}/${entry.name}`;
+    assert.ok(!/(^|\/)comercial(\/|$|\.)/i.test(relPath), 'Ruta privada prohibida en dist: ' + relPath);
+    assert.ok(!forbiddenDistExt.test(entry.name) && !/^\.env(\.|$)/i.test(entry.name), 'Archivo privado prohibido en dist: ' + relPath);
+    if (entry.isDirectory()) {
+      await verifyDistSecurity(join(dir, entry.name), relPath);
+    }
+  }
+}
+await verifyDistSecurity(root);
+
 const robots = await readFile(join(root,'robots.txt'),'utf8');
 assert.match(robots,/Allow:\s*\//);
 assert.match(robots,/Sitemap:\s*https:\/\/novotec\.mx\/sitemap-index\.xml/);
@@ -44,7 +59,7 @@ try {
     const page=await context.newPage();
     try {
       // No enviar tráfico a terceros ni abrir enlaces de WhatsApp.
-      await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+      await context.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
       const response=await page.goto(base+route);
       assert.equal(response.status(),200);
       assert.equal(await page.locator('h1').count(),1);
@@ -52,6 +67,8 @@ try {
       const title=await page.title();
       const desc=await page.locator('meta[name="description"]').getAttribute('content');
       assert.ok(title && desc);
+      assert.ok(title.length <= 62, `Título excede 62 caracteres en ${route}: ${title.length}`);
+      assert.ok(desc.length >= 120 && desc.length <= 158, `Descripción fuera de 120-158 caracteres en ${route}: ${desc.length}`);
       assert.ok(!titles.has(title),'Título duplicado'); titles.add(title);
       assert.ok(!descriptions.has(desc),'Descripción duplicada'); descriptions.add(desc);
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),origin+route);
@@ -77,8 +94,12 @@ try {
           assert.ok(await page.locator(`#diagnostico .workbench-panel a[href="/${diagSlug}/"]`).count() >= 1, 'Falta enlace interno en Mesa de Diagnóstico hacia ' + diagSlug);
         }
         assert.ok(await page.locator('#panel-software a[href^="https://wa.me/526861239845"]').count() === 1, 'Canal aislado 526861239845 alterado en panel software');
+        assert.equal(await page.locator('.hero-quick-services').count(), 1, 'Falta .hero-quick-services en /');
+        const diagHtml = await page.locator('#diagnostico').innerHTML();
+        assert.ok(!/24\s*a\s*48\s*horas/i.test(diagHtml) && !/\b24\s*horas\b/i.test(diagHtml), 'Plazos fijos residuales detectados en #diagnostico');
       }
       if (route !== '/' && route !== '/nvda-expert/') {
+        assert.equal(await page.locator('.service-trust-strip').count(), 1, 'Falta .service-trust-strip en ' + route);
         const svcNode = nodes.find(n=>n['@type']==='Service'&&n.url===origin+route);
         assert.ok(svcNode, 'Falta nodo Service para ' + route);
         const svcAreas = (Array.isArray(svcNode.areaServed) ? svcNode.areaServed : [svcNode.areaServed]).filter(Boolean).map(a => a.name);
@@ -146,6 +167,73 @@ try {
       await page.keyboard.press('Escape');
       assert.equal(await toggle.getAttribute('aria-expanded'),'false');
       assert.equal(await page.evaluate(()=>document.activeElement?.id),'navToggle');
+      if (route !== '/' && route !== '/nvda-expert/') {
+        const mobileRelLinks = page.locator('.related-nav a, .service-cross-links a');
+        const relCount = await mobileRelLinks.count();
+        assert.ok(relCount > 0, 'Sin enlaces relacionados en ' + route);
+        for (let i = 0; i < relCount; i++) {
+          const lnk = mobileRelLinks.nth(i);
+          if (await lnk.isVisible()) {
+            await lnk.scrollIntoViewIfNeeded();
+            const box = await lnk.boundingBox();
+            assert.ok(box && box.height >= 44, `Enlace móvil menor a 44px en ${route}: ${box?.height}px`);
+          }
+        }
+      }
+      if (route === '/') {
+        const infoLinks = page.locator('#contacto .info-link');
+        const infoCount = await infoLinks.count();
+        assert.ok(infoCount > 0, 'Sin .info-link en #contacto');
+        for (let i = 0; i < infoCount; i++) {
+          const il = infoLinks.nth(i);
+          if (await il.isVisible()) {
+            await il.scrollIntoViewIfNeeded();
+            const ibox = await il.boundingBox();
+            assert.ok(ibox && ibox.height >= 44, `.info-link menor a 44px: ${ibox?.height}px`);
+          }
+        }
+        assert.equal(await page.locator('#email').getAttribute('required'), null, '#email debe ser opcional');
+        assert.equal(await page.locator('#email').getAttribute('aria-required'), null, '#email no debe tener aria-required');
+        assert.equal(await page.locator('#contactForm .form-error[role="alert"]').count(), 0, 'Ningún .form-error debe tener role="alert"');
+
+        // 1) Envío vacío: anuncio único consolidado y foco al primer campo inválido
+        await page.locator('#submitBtn').scrollIntoViewIfNeeded();
+        await page.locator('#submitBtn').click();
+        assert.equal(await page.locator('#contactForm .form-error[role="alert"]').count(), 0);
+        assert.equal(await page.locator('#nombre').getAttribute('aria-invalid'), 'true');
+        assert.equal(await page.evaluate(() => document.activeElement?.id), 'nombre');
+        const errStatusText = await page.locator('#formStatus').textContent();
+        assert.match(errStatusText || '', /Hay \d+ campos por revisar en el formulario/i);
+        const errFormAxe = await new AxeBuilder({page}).include('#contacto').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        if (errFormAxe.violations.length) errors.push('/#contacto(error) axe: '+JSON.stringify(errFormAxe.violations.map(v=>({id:v.id,impact:v.impact}))));
+
+        // 2) Envío válido sin llenar #email (simulando bloqueo móvil de window.open)
+        await page.evaluate(() => {
+          window.__lastWaUrl = null;
+          window.open = (url) => { window.__lastWaUrl = url; return null; };
+        });
+        await page.locator('#nombre').fill('Cliente Prueba Hermosillo');
+        await page.locator('#email').fill('');
+        await page.locator('#telefono').fill('6625085372');
+        await page.locator('#servicio').selectOption('Reparación de laptops');
+        await page.locator('#mensaje').fill('Mi laptop no enciende al conectar el cargador.');
+        await page.locator('#terminos').check();
+        await page.locator('#submitBtn').click();
+
+        assert.equal(await page.locator('#contactForm .has-error').count(), 0, 'No debe haber errores de validación sin #email');
+        assert.equal(await page.locator('#contactForm [aria-invalid="true"]').count(), 0);
+        assert.equal(await page.evaluate(() => document.activeElement?.id), 'formStatus', '#formStatus debe recibir el foco tras envío válido');
+        const waFallback = page.locator('#formStatus #waFallbackLink');
+        assert.equal(await waFallback.count(), 1, 'Falta waFallbackLink en #formStatus');
+        assert.equal(await waFallback.getAttribute('data-no-wa-track'), '1');
+        await waFallback.scrollIntoViewIfNeeded();
+        const waBox = await waFallback.boundingBox();
+        assert.ok(waBox && waBox.height >= 44, `waFallbackLink menor a 44px: ${waBox?.height}px`);
+        const openedWa = await page.evaluate(() => window.__lastWaUrl);
+        assert.ok(typeof openedWa === 'string' && openedWa.startsWith('https://wa.me/526625085372?text='), 'URL de WhatsApp inválida');
+        const okFormAxe = await new AxeBuilder({page}).include('#contacto').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        if (okFormAxe.violations.length) errors.push('/#contacto(success) axe: '+JSON.stringify(okFormAxe.violations.map(v=>({id:v.id,impact:v.impact}))));
+      }
       console.log('Verificación de estructura, SEO y teclado: '+route);
     } catch(e) { errors.push(route+': '+e.stack); }
     finally {await context.close();}
