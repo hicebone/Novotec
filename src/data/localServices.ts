@@ -48,8 +48,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación de laptops en Hermosillo y Sonora",
     title: "Reparación de laptops en Hermosillo",
-    seoTitle: "Reparación de Laptops en Hermosillo | Diagnóstico Novotec",
-    description: "¿Tu laptop no enciende, se calienta o muestra pantalla azul? Revisamos la falla por componente en Hermosillo. Solicita diagnóstico y cotización por WhatsApp.",
+    seoTitle: "Reparación de Laptops en Hermosillo | Novotec",
+    description: "¿Buscas laptop repair o reparación de laptops en Hermosillo? Diagnosticamos fallas de encendido, pantalla, carga y sobrecalentamiento. Cotiza por WhatsApp o teléfono.",
     leadSummary: "Reparación de laptops en Hermosillo y Sonora (laptop repair): diagnosticamos problemas de encendido, pantalla, bisagras, pantalla azul y sobrecalentamiento antes de recomendar refacciones.",
     intro: "Si tu laptop no enciende, arroja pantalla azul o sufre sobrecalentamiento por el clima de Sonora, evaluamos por separado cargador, batería, memoria, almacenamiento y sistema térmico para darte un diagnóstico honesto por escrito antes de autorizar piezas.",
     intentSection: {
@@ -134,8 +134,8 @@ export const localServices: LocalService[] = [
     serviceScope: "local",
     schemaServiceName: "Reparación y servicio técnico de computadoras en Hermosillo",
     title: "Reparación y servicio técnico de computadoras en Hermosillo",
-    seoTitle: "Reparación de Computadoras en Hermosillo | Novotec",
-    description: "¿Tu PC no enciende, se reinicia o muestra pantalla azul? Reparación de computadoras en Hermosillo, a domicilio según la falla o con cita. Cotiza por WhatsApp.",
+    seoTitle: "Reparación de Computadoras en Hermosillo | Servicio Novotec",
+    description: "¿Tu computadora no enciende, se reinicia o muestra pantalla azul? Servicio y reparación de PC en Hermosillo. Diagnóstico claro y cotización por WhatsApp o teléfono.",
     leadSummary: "Servicio técnico integral y reparación de computadoras en Hermosillo y Sonora para hogar, oficina, comercio y PC gamer, con atención a domicilio o por cita programada.",
     intro: "Los apagones súbitos, la falta de señal en el monitor o la pantalla azul en una PC de escritorio suelen deberse a fuente de poder, RAM, gráfica o polvo acumulado por el calor local. Revisamos cada componente con transparencia antes de cotizar piezas.",
     intentSection: {
