@@ -77,6 +77,31 @@ const quoteHeading = service.serviceScope === 'remote-latam'
         </div>
         <p>Cuéntanos la marca, el modelo y la falla de tu equipo. Te orientamos sobre el siguiente paso y acordamos el presupuesto antes de intervenir.</p>
 
+        {['reparacion-de-laptops', 'reparacion-de-computadoras'].includes(service.slug) && (
+          <section class="service-intent" aria-labelledby="office-help-title">
+            <h2 id="office-help-title">¿Necesitas activar Office o instalar un programa?</h2>
+            <p>Si estrenaste una laptop o computadora y necesitas configurar Microsoft Office u otro programa, en Novotec podemos orientarte e instalarlo con una licencia original y válida. La licencia y cualquier costo adicional se confirman contigo antes de realizar el servicio.</p>
+            <div class="service-actions" role="group" aria-label="Contacto para configuración de Office y programas">
+              <a
+                class="btn btn-whatsapp"
+                href={'https://wa.me/526625085372?text=' + encodeURIComponent('Hola Novotec, estrené una computadora o laptop y necesito activar Office o instalar un programa con licencia original. ¿Me pueden orientar y cotizar?')}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Consultar por WhatsApp la activación de Office con licencia original (abre en nueva pestaña)"
+              >
+                Consultar activación de Office por WhatsApp
+              </a>
+              <a
+                class="btn btn-primary"
+                href="tel:+526625085372"
+                aria-label="Llamar a Novotec para consultar activación de Office al +52 662 508 5372"
+              >
+                Llamar al 662 508 5372
+              </a>
+            </div>
+          </section>
+        )}
+
         <ul class="service-trust-strip" aria-label="Cómo trabajamos">
           <li>Revisamos tu caso y explicamos los siguientes pasos.</li>
           <li>Presupuesto acordado antes de intervenir.</li>
